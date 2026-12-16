@@ -1,5 +1,7 @@
 #include "Etudiant.hpp"
-
+#include "DemandeLogement.hpp"
+#include "Mois.hpp"
+#include <stdexcept>
 #include <iostream>
 #include <exception>
 
@@ -15,13 +17,44 @@ int main()
         );
 
         etudiant.modifierMoyenne(15.5);
-
         etudiant.afficherInformations();
 
+        DemandeLogement demande{
+            "DEM001",
+            etudiant.getMatricule(),
+            "16/12/2026",
+            "Demande d'hebergement universitaire"
+        };
+
+        demande.afficherDemande();
+        // Test de l'acceptation
+demande.accepter();
+demande.afficherDemande();
+
+// Test du refus
+demande.refuser();
+demande.afficherDemande();
     } catch (const std::exception& erreur) {
         std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;
     }
+std::cout << "\n--- TEST DE LA CLASSE MOIS ---\n";
 
+Mois mois(2026, 12);
+
+std::cout << "Mois actuel : " << mois << '\n';
+std::cout << "Mois suivant : " << mois.suivant() << '\n';
+
+Mois autreMois(2027, 1);
+
+std::cout << "Comparaison : "
+          << (mois.suivant() == autreMois ? "OK" : "ERREUR")
+          << '\n';
+
+try {
+    Mois invalide(2026, 13);
+} catch (const std::invalid_argument&) {
+    std::cout << "Validation du mois invalide : OK\n";
+}
     return 0;
 }
