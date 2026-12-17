@@ -10,7 +10,7 @@ add_executable(residences
     src/Etudiant.cpp
     src/DemandeLogement.cpp
     src/Mois.cpp
-
+    src/Montant.cpp
 )
 
 

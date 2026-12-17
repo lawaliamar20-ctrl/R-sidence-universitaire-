@@ -1,6 +1,8 @@
 #include "Etudiant.hpp"
 #include "DemandeLogement.hpp"
 #include "Mois.hpp"
+#include "Montant.hpp"
+
 #include <stdexcept>
 #include <iostream>
 #include <exception>
@@ -56,5 +58,35 @@ try {
 } catch (const std::invalid_argument&) {
     std::cout << "Validation du mois invalide : OK\n";
 }
+    std::cout << "\n--- TEST DE LA CLASSE MONTANT ---\n";
+
+    Montant montant1(10000);
+    Montant montant2(5000);
+
+    std::cout << "Montant 1 : " << montant1 << '\n';
+    std::cout << "Montant 2 : " << montant2 << '\n';
+
+    std::cout << "Addition : "
+              << montant1 + montant2 << '\n';
+
+    std::cout << "Soustraction : "
+              << montant1 - montant2 << '\n';
+
+    std::cout << "Comparaison : "
+              << (montant1 > montant2 ? "OK" : "ERREUR")
+              << '\n';
+
+    try {
+        Montant invalide(-500);
+    } catch (const std::invalid_argument&) {
+        std::cout << "Refus du montant negatif : OK\n";
+    }
+
+    try {
+        (void)(montant2 - montant1);
+    } catch (const std::underflow_error&) {
+        std::cout << "Refus de la soustraction negative : OK\n";
+    }
     return 0;
 }
+
