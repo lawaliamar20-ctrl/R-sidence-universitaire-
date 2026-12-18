@@ -4,6 +4,8 @@
 #include "Montant.hpp"
 #include "SituationSociale.hpp"
 #include "Loyer.hpp"
+#include "EtatDesLieux.hpp"
+
 #include "Echeancier.hpp"
 #include <stdexcept>
 #include <iostream>
@@ -232,6 +234,93 @@ try {
     } catch (const std::invalid_argument&) {
         std::cout << "Refus du loyer inexistant : OK\n";
     }
+        std::cout << "\n--- TESTS DE LA CLASSE ETAT DES LIEUX ---\n";
+
+        EtatDesLieux entree(
+            TypeEtat::Entree,
+            "ETU001",
+            12,
+            "Chambre propre et en bon etat"
+        );
+
+        std::cout << entree << '\n';
+
+        EtatDesLieux sortie(
+            TypeEtat::Sortie,
+            "ETU001",
+            12,
+            "Chambre liberee et verifiee"
+        );
+
+        std::cout << sortie << '\n';
+
+        if (entree.type() == TypeEtat::Entree
+            && entree.matricule() == "ETU001"
+            && entree.numeroChambre() == 12)
+        {
+            std::cout << "Informations d'entree : OK\n";
+        }
+
+        if (sortie.type() == TypeEtat::Sortie)
+        {
+            std::cout << "Etat de sortie : OK\n";
+        }
+
+        try
+        {
+            EtatDesLieux invalide(
+                static_cast<TypeEtat>(99),
+                "ETU001",
+                12,
+                "Observation"
+            );
+        }
+        catch (const std::invalid_argument&)
+        {
+            std::cout << "Refus du type invalide : OK\n";
+        }
+
+        try
+        {
+            EtatDesLieux invalide(
+                TypeEtat::Entree,
+                "",
+                12,
+                "Observation"
+            );
+        }
+        catch (const std::invalid_argument&)
+        {
+            std::cout << "Refus du matricule vide : OK\n";
+        }
+
+        try
+        {
+            EtatDesLieux invalide(
+                TypeEtat::Entree,
+                "ETU001",
+                0,
+                "Observation"
+            );
+        }
+        catch (const std::invalid_argument&)
+        {
+            std::cout << "Refus du numero de chambre invalide : OK\n";
+        }
+
+        try
+        {
+            EtatDesLieux invalide(
+                TypeEtat::Entree,
+                "ETU001",
+                12,
+                ""
+            );
+        }
+        catch (const std::invalid_argument&)
+        {
+            std::cout << "Refus des observations vides : OK\n";
+        }
     } catch (const std::exception& erreur) {
         std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;

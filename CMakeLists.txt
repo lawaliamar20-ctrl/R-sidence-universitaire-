@@ -14,6 +14,7 @@ add_executable(residences
     src/SituationSociale.cpp
     src/Loyer.cpp
     src/Echeancier.cpp
+    src/EtatDesLieux.cpp
 )
 
 
