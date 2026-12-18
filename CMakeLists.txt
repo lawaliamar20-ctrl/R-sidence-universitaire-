@@ -11,6 +11,7 @@ add_executable(residences
     src/DemandeLogement.cpp
     src/Mois.cpp
     src/Montant.cpp
+    src/SituationSociale.cpp
 )
 
 

@@ -1,83 +1,61 @@
 #include "DemandeLogement.hpp"
 
-#include <iostream>
 #include <stdexcept>
 
-DemandeLogement::DemandeLogement(
-    const std::string& reference,
-    const std::string& matriculeEtudiant,
-    const std::string& dateDemande,
-    const std::string& motif
-)
-    : reference_(reference),
-      matriculeEtudiant_(matriculeEtudiant),
-      dateDemande_(dateDemande),
-      motif_(motif),
-      statut_(StatutDemande::EnAttente)
+DemandeLogement::DemandeLogement(const std::string& matricule,
+                                 int distanceKm,
+                                 SituationSociale situationSociale,
+                                 int moyenne,
+                                 int numeroDepot)
+    : matricule_(matricule),
+      distanceKm_(distanceKm),
+      situationSociale_(situationSociale),
+      moyenne_(moyenne),
+      numeroDepot_(numeroDepot)
 {
-    if (reference_.empty()) {
-        throw std::invalid_argument("La reference ne peut pas etre vide.");
+    if (matricule_.empty())
+    {
+        throw std::invalid_argument("Le matricule ne peut pas etre vide.");
+    }
+(void)versTexte(situationSociale_);
+
+    if (distanceKm_ < 0)
+    {
+        throw std::invalid_argument("La distance ne peut pas etre negative.");
     }
 
-    if (matriculeEtudiant_.empty()) {
-        throw std::invalid_argument("Le matricule de l'etudiant est obligatoire.");
+    if (moyenne_ < 0 || moyenne_ > 20)
+    {
+        throw std::invalid_argument("La moyenne doit etre comprise entre 0 et 20.");
     }
 
-    if (dateDemande_.empty()) {
-        throw std::invalid_argument("La date de demande est obligatoire.");
-    }
-
-    if (motif_.empty()) {
-        throw std::invalid_argument("Le motif ne peut pas etre vide.");
+    if (numeroDepot_ < 1)
+    {
+        throw std::invalid_argument("Le numero de depot doit etre positif.");
     }
 }
 
-void DemandeLogement::accepter()
+const std::string& DemandeLogement::matricule() const noexcept
 {
-    statut_ = StatutDemande::Acceptee;
+    return matricule_;
 }
 
-void DemandeLogement::refuser()
+int DemandeLogement::distanceKm() const noexcept
 {
-    statut_ = StatutDemande::Refusee;
+    return distanceKm_;
 }
 
-const std::string& DemandeLogement::getReference() const
+SituationSociale DemandeLogement::situationSociale() const noexcept
 {
-    return reference_;
+    return situationSociale_;
 }
 
-const std::string& DemandeLogement::getMatriculeEtudiant() const
+int DemandeLogement::moyenne() const noexcept
 {
-    return matriculeEtudiant_;
+    return moyenne_;
 }
 
-StatutDemande DemandeLogement::getStatut() const
+int DemandeLogement::numeroDepot() const noexcept
 {
-    return statut_;
-}
-
-void DemandeLogement::afficherDemande() const
-{
-    std::cout << "\n--- DEMANDE DE LOGEMENT ---\n";
-    std::cout << "Reference : " << reference_ << '\n';
-    std::cout << "Matricule etudiant : " << matriculeEtudiant_ << '\n';
-    std::cout << "Date : " << dateDemande_ << '\n';
-    std::cout << "Motif : " << motif_ << '\n';
-
-    std::cout << "Statut : ";
-
-    switch (statut_) {
-        case StatutDemande::EnAttente:
-            std::cout << "En attente\n";
-            break;
-
-        case StatutDemande::Acceptee:
-            std::cout << "Acceptee\n";
-            break;
-
-        case StatutDemande::Refusee:
-            std::cout << "Refusee\n";
-            break;
-    }
+    return numeroDepot_;
 }

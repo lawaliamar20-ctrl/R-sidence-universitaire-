@@ -2,7 +2,7 @@
 #include "DemandeLogement.hpp"
 #include "Mois.hpp"
 #include "Montant.hpp"
-
+#include "SituationSociale.hpp"
 #include <stdexcept>
 #include <iostream>
 #include <exception>
@@ -21,25 +21,58 @@ int main()
         etudiant.modifierMoyenne(15.5);
         etudiant.afficherInformations();
 
-        DemandeLogement demande{
-            "DEM001",
-            etudiant.getMatricule(),
-            "16/12/2026",
-            "Demande d'hebergement universitaire"
-        };
+       DemandeLogement demande{
+    etudiant.getMatricule(),
+    25,
+    SituationSociale::Modeste,
+    15,
+    1
+};
 
-        demande.afficherDemande();
-        // Test de l'acceptation
-demande.accepter();
-demande.afficherDemande();
+std::cout << "\n--- TEST DE LA CLASSE DEMANDE LOGEMENT ---\n";
 
-// Test du refus
-demande.refuser();
-demande.afficherDemande();
-    } catch (const std::exception& erreur) {
-        std::cerr << "Erreur : " << erreur.what() << '\n';
-        return 1;
-    }
+std::cout << "Matricule : " << demande.matricule() << '\n';
+std::cout << "Distance : " << demande.distanceKm() << " km\n";
+std::cout << "Situation sociale : "
+          << versTexte(demande.situationSociale()) << '\n';
+std::cout << "Moyenne : " << demande.moyenne() << "/20\n";
+std::cout << "Numero de depot : " << demande.numeroDepot() << '\n';std::cout << "\n--- TESTS DES CAS INVALIDES ---\n";
+
+// Test 1 : distance negative
+try {
+    DemandeLogement test{
+        "ETU002", -5, SituationSociale::Modeste, 12, 2
+    };
+} catch (const std::invalid_argument&) {
+    std::cout << "Refus de la distance negative : OK\n";
+}
+
+// Test 2 : moyenne superieure a 20
+try {
+    DemandeLogement test{
+        "ETU002", 10, SituationSociale::Modeste, 21, 2
+    };
+} catch (const std::invalid_argument&) {
+    std::cout << "Refus de la moyenne superieure a 20 : OK\n";
+}
+
+// Test 3 : numero de depot invalide
+try {
+    DemandeLogement test{
+        "ETU002", 10, SituationSociale::Modeste, 12, 0
+    };
+} catch (const std::invalid_argument&) {
+    std::cout << "Refus du numero de depot invalide : OK\n";
+}
+
+// Test 4 : situation sociale inconnue
+try {
+    DemandeLogement test{
+        "ETU002", 10, static_cast<SituationSociale>(99), 12, 2
+    };
+} catch (const std::invalid_argument&) {
+    std::cout << "Refus de la situation sociale inconnue : OK\n";
+}
 std::cout << "\n--- TEST DE LA CLASSE MOIS ---\n";
 
 Mois mois(2026, 12);
@@ -86,6 +119,10 @@ try {
         (void)(montant2 - montant1);
     } catch (const std::underflow_error&) {
         std::cout << "Refus de la soustraction negative : OK\n";
+    }
+    } catch (const std::exception& erreur) {
+        std::cerr << "Erreur : " << erreur.what() << '\n';
+        return 1;
     }
     return 0;
 }

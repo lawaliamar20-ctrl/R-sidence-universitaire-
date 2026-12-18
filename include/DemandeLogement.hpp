@@ -1,35 +1,28 @@
 #pragma once
 
-#include <string>
+#include "SituationSociale.hpp"
 
-enum class StatutDemande
-{
-    EnAttente,
-    Acceptee,
-    Refusee
-};
+#include <string>
 
 class DemandeLogement
 {
 private:
-    std::string reference_;
-    std::string matriculeEtudiant_;
-    std::string dateDemande_;
-    std::string motif_;
-    StatutDemande statut_;
+    std::string matricule_;
+    int distanceKm_;
+    SituationSociale situationSociale_;
+    int moyenne_;
+    int numeroDepot_;
 
 public:
-    DemandeLogement(const std::string& reference,
-                    const std::string& matriculeEtudiant,
-                    const std::string& dateDemande,
-                    const std::string& motif);
+    DemandeLogement(const std::string& matricule,
+                    int distanceKm,
+                    SituationSociale situationSociale,
+                    int moyenne,
+                    int numeroDepot);
 
-    void accepter();
-    void refuser();
-
-    [[nodiscard]] const std::string& getReference() const;
-    [[nodiscard]] const std::string& getMatriculeEtudiant() const;
-    [[nodiscard]] StatutDemande getStatut() const;
-
-    void afficherDemande() const;
+    [[nodiscard]] const std::string& matricule() const noexcept;
+    [[nodiscard]] int distanceKm() const noexcept;
+    [[nodiscard]] SituationSociale situationSociale() const noexcept;
+    [[nodiscard]] int moyenne() const noexcept;
+    [[nodiscard]] int numeroDepot() const noexcept;
 };
