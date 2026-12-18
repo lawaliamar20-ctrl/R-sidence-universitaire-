@@ -4,7 +4,7 @@
 #include "Montant.hpp"
 #include "SituationSociale.hpp"
 #include "Loyer.hpp"
-
+#include "Echeancier.hpp"
 #include <stdexcept>
 #include <iostream>
 #include <exception>
@@ -170,7 +170,68 @@ try {
               << loyerTest.montantPaye() << '\n';
 
     std::cout << "Reste a payer apres refus : "
-              << loyerTest.impaye() << '\n';
+              << loyerTest.impaye() << '\n'; 
+    std::cout << "\n--- TEST DE LA CLASSE ECHEANCIER ---\n";
+
+    Echeancier echeancier;
+
+    Mois decembre(2026, 12);
+
+    echeancier.emettre(
+        Loyer("ETU003", decembre, Montant(15000))
+    );
+
+    echeancier.emettre(
+        Loyer("ETU001", decembre, Montant(10000))
+    );
+
+    echeancier.emettre(
+        Loyer("ETU002", decembre, Montant(12000))
+    );
+
+    std::cout << "Nombre de loyers : "
+              << echeancier.nombreLoyers() << '\n';
+
+    std::cout << "\n--- TEST DU DOUBLON ---\n";
+
+    try {
+        echeancier.emettre(
+            Loyer("ETU001", decembre, Montant(10000))
+        );
+    } catch (const std::invalid_argument&) {
+        std::cout << "Refus du doublon : OK\n";
+    }
+
+    std::cout << "\n--- TEST DU PAIEMENT ---\n";
+
+    echeancier.payer("ETU001", decembre, Montant(10000));
+
+    std::cout << "Paiement enregistre : OK\n";
+
+    std::cout << "\n--- TEST DES IMPAYES TRIES ---\n";
+
+    const auto impayes = echeancier.impayes(decembre);
+
+    for (const Loyer& loyer : impayes) {
+        std::cout << loyer.matricule()
+                  << " : " << loyer.impaye() << '\n';
+    }
+
+    std::cout << "\n--- TEST DU PAIEMENT EXCESSIF ---\n";
+
+    try {
+        echeancier.payer("ETU002", decembre, Montant(13000));
+    } catch (const std::invalid_argument&) {
+        std::cout << "Refus du paiement excessif : OK\n";
+    }
+
+    std::cout << "\n--- TEST DU LOYER INEXISTANT ---\n";
+
+    try {
+        echeancier.payer("ETU999", decembre, Montant(1000));
+    } catch (const std::invalid_argument&) {
+        std::cout << "Refus du loyer inexistant : OK\n";
+    }
     } catch (const std::exception& erreur) {
         std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;
