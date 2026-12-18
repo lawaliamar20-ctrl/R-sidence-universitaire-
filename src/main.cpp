@@ -3,6 +3,8 @@
 #include "Mois.hpp"
 #include "Montant.hpp"
 #include "SituationSociale.hpp"
+#include "Loyer.hpp"
+
 #include <stdexcept>
 #include <iostream>
 #include <exception>
@@ -120,6 +122,55 @@ try {
     } catch (const std::underflow_error&) {
         std::cout << "Refus de la soustraction negative : OK\n";
     }
+    std::cout << "\n--- TEST DE LA CLASSE LOYER ---\n";
+
+    Mois moisLoyer(2026, 12);
+    Montant montantDu(10000);
+
+    Loyer loyer(
+        "ETU001",
+        moisLoyer,
+        montantDu
+    );
+
+    std::cout << "Matricule : " << loyer.matricule() << '\n';
+    std::cout << "Mois : " << loyer.mois() << '\n';
+    std::cout << "Montant du : " << loyer.montantDu() << '\n';
+    std::cout << "Montant paye : " << loyer.montantPaye() << '\n';
+    std::cout << "Impaye : " << loyer.impaye() << '\n';
+
+    std::cout << "\n--- TEST DU PAIEMENT EXACT ---\n";
+
+    loyer.payer(Montant(10000));
+
+    std::cout << "Montant paye apres paiement : "
+              << loyer.montantPaye() << '\n';
+
+    std::cout << "Reste a payer : "
+              << loyer.impaye() << '\n';
+
+    std::cout << "Loyer solde : "
+              << (loyer.estSolde() ? "OUI" : "NON") << '\n';
+
+    std::cout << "\n--- TEST DU DEPASSEMENT ---\n";
+
+    Loyer loyerTest(
+        "ETU002",
+        moisLoyer,
+        Montant(10000)
+    );
+
+    try {
+        loyerTest.payer(Montant(12000));
+    } catch (const std::invalid_argument&) {
+        std::cout << "Refus du paiement excessif : OK\n";
+    }
+
+    std::cout << "Montant paye apres refus : "
+              << loyerTest.montantPaye() << '\n';
+
+    std::cout << "Reste a payer apres refus : "
+              << loyerTest.impaye() << '\n';
     } catch (const std::exception& erreur) {
         std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;

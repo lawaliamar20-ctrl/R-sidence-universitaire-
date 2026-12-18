@@ -12,6 +12,7 @@ add_executable(residences
     src/Mois.cpp
     src/Montant.cpp
     src/SituationSociale.cpp
+    src/Loyer.cpp
 )
 
 
