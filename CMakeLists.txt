@@ -17,13 +17,7 @@ target_compile_options(residences PRIVATE
     -Wextra
 )
 
-# --- Vérifications (Membre 3) ---
-enable_testing()
 
-add_executable(verification_score
-    verification/verification_score.cpp
-    src/Score.cpp
-)
-target_include_directories(verification_score PRIVATE include)
-target_compile_options(verification_score PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
-add_test(NAME verification_score COMMAND verification_score)
+# --- Vérifications ---
+enable_testing()
+add_subdirectory(verification)
