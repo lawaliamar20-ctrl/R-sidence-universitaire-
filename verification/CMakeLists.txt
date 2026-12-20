@@ -12,6 +12,7 @@ add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/Score.cpp
     ${PROJECT_SOURCE_DIR}/src/PolitiqueAttribution.cpp
     ${PROJECT_SOURCE_DIR}/src/PolitiqueReference.cpp
+    ${PROJECT_SOURCE_DIR}/src/Departage.cpp
     ${PROJECT_SOURCE_DIR}/src/DemandeLogement.cpp
     ${PROJECT_SOURCE_DIR}/src/SituationSociale.cpp
 )
@@ -27,3 +28,8 @@ add_executable(verification_reference verification_reference.cpp)
 target_link_libraries(verification_reference PRIVATE attribution)
 target_compile_options(verification_reference PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_reference COMMAND verification_reference)
+
+add_executable(verification_departage verification_departage.cpp)
+target_link_libraries(verification_departage PRIVATE attribution)
+target_compile_options(verification_departage PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_departage COMMAND verification_departage)
