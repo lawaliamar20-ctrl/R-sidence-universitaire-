@@ -8,7 +8,15 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(residences
     src/main.cpp
     src/Etudiant.cpp
+    src/DemandeLogement.cpp
+    src/Mois.cpp
+    src/Montant.cpp
+    src/SituationSociale.cpp
+    src/Loyer.cpp
+    src/Echeancier.cpp
+    src/EtatDesLieux.cpp
 )
+
 
 target_include_directories(residences PRIVATE include)
 
