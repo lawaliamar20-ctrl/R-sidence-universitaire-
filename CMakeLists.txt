@@ -18,6 +18,9 @@ target_compile_options(residences PRIVATE
 )
 
 
-# --- Vérifications ---
+# --- Avertissements stricts et vérifications ---
+include(cmake/Avertissements.cmake)
+target_compile_options(residences PRIVATE ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
 enable_testing()
 add_subdirectory(verification)
