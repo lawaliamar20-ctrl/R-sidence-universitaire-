@@ -5,12 +5,12 @@
 #include "SituationSociale.hpp"
 #include "Loyer.hpp"
 #include "EtatDesLieux.hpp"
-
+#include "CsvLogement.hpp"
 #include "Echeancier.hpp"
 #include <stdexcept>
 #include <iostream>
 #include <exception>
-
+#include <vector>
 int main()
 {
     try {
@@ -325,6 +325,41 @@ try {
         std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;
     }
+    std::cout << "\n--- TEST DE SAUVEGARDE CSV ---\n";
+
+    std::vector<DemandeLogement> demandes = {
+        DemandeLogement(
+            "ETU001",
+            25,
+            SituationSociale::Modeste,
+            15,
+            1
+        )
+    };
+
+    sauvegarderDemandes("demandes.csv", demandes);
+
+    std::cout << "Sauvegarde des demandes : OK\n";
+
+    auto demandesChargees = chargerDemandes("demandes.csv");
+
+    std::cout << "Nombre de demandes chargees : "
+              << demandesChargees.size() << '\n';
+
+    std::cout << "\n--- TEST DE SAUVEGARDE DES LOYERS ---\n";
+
+    std::vector<Loyer> loyers = {
+        Loyer("ETU001", Mois(2026, 12), Montant(15000))
+    };
+
+    sauvegarderLoyers("loyers.csv", loyers);
+
+    std::cout << "Sauvegarde des loyers : OK\n";
+
+    auto loyersCharges = chargerLoyers("loyers.csv");
+
+    std::cout << "Nombre de loyers charges : "
+              << loyersCharges.size() << '\n';
     return 0;
 }
 
