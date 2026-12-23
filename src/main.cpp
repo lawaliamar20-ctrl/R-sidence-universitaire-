@@ -14,15 +14,15 @@
 int main()
 {
     try {
-        Etudiant etudiant{"ETU001", "Nassroullah", "Amar"};
+        Etudiant etudiant{"ETU001", "NonTest", "PrenomTest"};
 
         etudiant.completerInformations(
-            "Informatique",
-            "Licence 2",
-            "90000000"
+           "FiliereTest",
+            "NiveauTest",
+            "00000000"
         );
 
-        etudiant.modifierMoyenne(15.5);
+        etudiant.modifierMoyenne(10.0);
         etudiant.afficherInformations();
 
        DemandeLogement demande{
