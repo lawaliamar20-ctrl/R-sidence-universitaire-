@@ -1,14 +1,27 @@
 #pragma once
+
 #include "DemandeLogement.hpp"
-#include "Paiement.hpp"
+#include "Loyer.hpp"
+
 #include <string>
 #include <vector>
 
-void sauvegarderDemandes(const std::string& chemin, const std::vector<DemandeLogement>& demandes);
-std::vector<DemandeLogement> chargerDemandes(const std::string& chemin);
+// Gestion de la persistance des demandes de logement.
+void sauvegarderDemandes(
+    const std::string& chemin,
+    const std::vector<DemandeLogement>& demandes
+);
 
-void sauvegarderLoyers(const std::string& chemin, const std::vector<Loyer>& loyers);
-std::vector<Loyer> chargerLoyers(const std::string& chemin);
+std::vector<DemandeLogement> chargerDemandes(
+    const std::string& chemin
+);
 
-void sauvegarderPaiements(const std::string& chemin, const std::vector<Paiement>& paiements);
-std::vector<Paiement> chargerPaiements(const std::string& chemin);
+// Gestion de la persistance des loyers.
+void sauvegarderLoyers(
+    const std::string& chemin,
+    const std::vector<Loyer>& loyers
+);
+
+std::vector<Loyer> chargerLoyers(
+    const std::string& chemin
+);

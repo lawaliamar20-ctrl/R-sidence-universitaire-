@@ -1,110 +1,238 @@
 #include "CsvLogement.hpp"
+#include "SituationSociale.hpp"
+
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
-namespace {
-
-// Lit les lignes d'un fichier CSV (sans l'en-tete) et les decoupe en 3 champs.
-std::vector<std::vector<std::string>> lireCsv(const std::string& chemin)
+// Découpe une ligne CSV en utilisant le séparateur ;
+static std::vector<std::string> decouperLigne(const std::string& ligne)
 {
-    std::ifstream fichier{chemin};
-    if (!fichier)
-        throw std::runtime_error{"Lecture impossible : " + chemin};
+    std::vector<std::string> champs;
+    std::stringstream flux(ligne);
+    std::string champ;
 
-    std::vector<std::vector<std::string>> lignes;
-    std::string ligne;
-    std::getline(fichier, ligne);
-
-    while (std::getline(fichier, ligne)) {
-        std::istringstream flux{ligne};
-        std::string a, b, c;
-        if (!std::getline(flux, a, ';') || !std::getline(flux, b, ';') || !std::getline(flux, c))
-            throw std::runtime_error{"Ligne invalide : " + ligne};
-        lignes.push_back({a, b, c});
+    while (std::getline(flux, champ, ';')) {
+        champs.push_back(champ);
     }
-    return lignes;
-}
 
-std::ofstream ouvrir(const std::string& chemin)
-{
-    std::ofstream fichier{chemin};
-    if (!fichier)
-        throw std::runtime_error{"Ecriture impossible : " + chemin};
-    return fichier;
-}
-
-std::string enTexte(SituationSociale s)
-{
-    switch (s) {
-    case SituationSociale::Modeste: return "Modeste";
-    case SituationSociale::Precaire: return "Precaire";
-    case SituationSociale::Normale: break;
+    if (!ligne.empty() && ligne.back() == ';') {
+        champs.emplace_back();
     }
-    return "Normale";
+
+    return champs;
 }
 
-SituationSociale enSituation(const std::string& texte)
+// Convertit un texte en entier en vérifiant toute la chaîne.
+static int lireEntier(const std::string& texte)
 {
-    if (texte == "Normale") return SituationSociale::Normale;
-    if (texte == "Modeste") return SituationSociale::Modeste;
-    if (texte == "Precaire") return SituationSociale::Precaire;
-    throw std::runtime_error{"Situation inconnue : " + texte};
+    std::size_t position = 0;
+    int valeur;
+
+    try {
+        valeur = std::stoi(texte, &position);
+    } catch (...) {
+        throw std::invalid_argument("Nombre entier invalide : " + texte);
+    }
+
+    if (position != texte.size()) {
+        throw std::invalid_argument("Nombre entier invalide : " + texte);
+    }
+
+    return valeur;
 }
 
-// Meme code pour les loyers et les paiements.
-template <typename T>
-void sauvegarderEcritures(const std::string& chemin, const std::vector<T>& ecritures)
+static long long lireGrandEntier(const std::string& texte)
 {
-    std::ofstream fichier = ouvrir(chemin);
-    fichier << "matricule;mois;montant\n";
-    for (const T& e : ecritures)
-        fichier << e.matricule() << ';' << e.mois() << ';' << e.montant().fcfa() << '\n';
+    std::size_t position = 0;
+    long long valeur;
+
+    try {
+        valeur = std::stoll(texte, &position);
+    } catch (...) {
+        throw std::invalid_argument("Montant invalide : " + texte);
+    }
+
+    if (position != texte.size()) {
+        throw std::invalid_argument("Montant invalide : " + texte);
+    }
+
+    return valeur;
 }
 
-template <typename T>
-std::vector<T> chargerEcritures(const std::string& chemin)
-{
-    std::vector<T> ecritures;
-    for (const auto& l : lireCsv(chemin))
-        ecritures.emplace_back(l[0], l[1], Montant{std::stoi(l[2])});
-    return ecritures;
-}
+// ==================== DEMANDES ====================
 
-}  // namespace
-
-void sauvegarderDemandes(const std::string& chemin, const std::vector<DemandeLogement>& demandes)
+void sauvegarderDemandes(
+    const std::string& chemin,
+    const std::vector<DemandeLogement>& demandes)
 {
-    std::ofstream fichier = ouvrir(chemin);
-    fichier << "matricule;distanceKm;situation\n";
-    for (const DemandeLogement& d : demandes)
-        fichier << d.matricule() << ';' << d.distanceKm() << ';' << enTexte(d.situation()) << '\n';
+    std::ofstream fichier(chemin);
+
+    if (!fichier) {
+        throw std::runtime_error("Impossible de créer le fichier : " + chemin);
+    }
+
+    fichier << "matricule;distanceKm;situationSociale;moyenne;numeroDepot\n";
+
+    for (const auto& demande : demandes) {
+        fichier
+            << demande.matricule() << ';'
+            << demande.distanceKm() << ';'
+            << versTexte(demande.situationSociale()) << ';'
+            << demande.moyenne() << ';'
+            << demande.numeroDepot() << '\n';
+    }
+
+    if (!fichier) {
+        throw std::runtime_error("Erreur pendant la sauvegarde des demandes.");
+    }
 }
 
 std::vector<DemandeLogement> chargerDemandes(const std::string& chemin)
 {
+    std::ifstream fichier(chemin);
+
+    if (!fichier) {
+        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
+    }
+
+    std::string ligne;
+
+    if (!std::getline(fichier, ligne) ||
+        ligne != "matricule;distanceKm;situationSociale;moyenne;numeroDepot") {
+        throw std::runtime_error("En-tête CSV des demandes invalide.");
+    }
+
     std::vector<DemandeLogement> demandes;
-    for (const auto& l : lireCsv(chemin))
-        demandes.emplace_back(l[0], std::stod(l[1]), enSituation(l[2]));
+    int numeroLigne = 1;
+
+    while (std::getline(fichier, ligne)) {
+        ++numeroLigne;
+
+        if (ligne.empty()) {
+            continue;
+        }
+
+        try {
+            const auto champs = decouperLigne(ligne);
+
+            if (champs.size() != 5) {
+                throw std::invalid_argument("Nombre de champs incorrect.");
+            }
+
+            demandes.emplace_back(
+                champs[0],
+                lireEntier(champs[1]),
+                depuisTexte(champs[2]),
+                lireEntier(champs[3]),
+                lireEntier(champs[4])
+            );
+        } catch (const std::exception& erreur) {
+            throw std::runtime_error(
+                "Erreur dans demandes.csv, ligne "
+                + std::to_string(numeroLigne) + " : " + erreur.what()
+            );
+        }
+    }
+
     return demandes;
 }
 
-void sauvegarderLoyers(const std::string& chemin, const std::vector<Loyer>& loyers)
+// ==================== LOYERS ====================
+
+void sauvegarderLoyers(
+    const std::string& chemin,
+    const std::vector<Loyer>& loyers)
 {
-    sauvegarderEcritures(chemin, loyers);
+    std::ofstream fichier(chemin);
+
+    if (!fichier) {
+        throw std::runtime_error("Impossible de créer le fichier : " + chemin);
+    }
+
+    fichier << "matricule;annee;mois;montantDu;montantPaye\n";
+
+    for (const auto& loyer : loyers) {
+        fichier
+            << loyer.matricule() << ';'
+            << loyer.mois().annee() << ';'
+            << loyer.mois().mois() << ';'
+            << loyer.montantDu().valeur() << ';'
+            << loyer.montantPaye().valeur() << '\n';
+    }
+
+    if (!fichier) {
+        throw std::runtime_error("Erreur pendant la sauvegarde des loyers.");
+    }
 }
 
 std::vector<Loyer> chargerLoyers(const std::string& chemin)
 {
-    return chargerEcritures<Loyer>(chemin);
-}
+    std::ifstream fichier(chemin);
 
-void sauvegarderPaiements(const std::string& chemin, const std::vector<Paiement>& paiements)
-{
-    sauvegarderEcritures(chemin, paiements);
-}
+    if (!fichier) {
+        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
+    }
 
-std::vector<Paiement> chargerPaiements(const std::string& chemin)
-{
-    return chargerEcritures<Paiement>(chemin);
+    std::string ligne;
+
+    if (!std::getline(fichier, ligne) ||
+        ligne != "matricule;annee;mois;montantDu;montantPaye") {
+        throw std::runtime_error("En-tête CSV des loyers invalide.");
+    }
+
+    std::vector<Loyer> loyers;
+    int numeroLigne = 1;
+
+    while (std::getline(fichier, ligne)) {
+        ++numeroLigne;
+
+        if (ligne.empty()) {
+            continue;
+        }
+
+        try {
+            const auto champs = decouperLigne(ligne);
+
+            if (champs.size() != 5) {
+                throw std::invalid_argument("Nombre de champs incorrect.");
+            }
+
+            const std::string& matricule = champs[0];
+            const int annee = lireEntier(champs[1]);
+            const int numeroMois = lireEntier(champs[2]);
+
+            if (numeroMois < 1 || numeroMois > 12) {
+                throw std::invalid_argument("Numéro de mois invalide.");
+            }
+
+            const Montant montantDu(lireGrandEntier(champs[3]));
+            const Montant montantPaye(lireGrandEntier(champs[4]));
+
+            if (montantPaye > montantDu) {
+                throw std::invalid_argument(
+                    "Le montant payé dépasse le montant dû."
+                );
+            }
+
+            Loyer loyer(
+                matricule,
+                Mois(annee, static_cast<unsigned int>(numeroMois)),
+                montantDu
+            );
+
+            loyer.payer(montantPaye);
+            loyers.push_back(loyer);
+
+        } catch (const std::exception& erreur) {
+            throw std::runtime_error(
+                "Erreur dans loyers.csv, ligne "
+                + std::to_string(numeroLigne) + " : " + erreur.what()
+            );
+        }
+    }
+
+    return loyers;
 }

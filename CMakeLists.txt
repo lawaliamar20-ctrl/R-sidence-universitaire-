@@ -15,6 +15,7 @@ add_executable(residences
     src/Loyer.cpp
     src/Echeancier.cpp
     src/EtatDesLieux.cpp
+    src/CsvLogement.cpp
 )
 
 
