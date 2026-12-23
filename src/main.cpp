@@ -346,11 +346,17 @@ try {
     std::cout << "Nombre de demandes chargees : "
               << demandesChargees.size() << '\n';
 
-    std::cout << "\n--- TEST DE SAUVEGARDE DES LOYERS ---\n";
+        std::cout << "\n--- TEST DE SAUVEGARDE DES LOYERS ---\n";
 
     std::vector<Loyer> loyers = {
         Loyer("ETU001", Mois(2026, 12), Montant(15000))
     };
+
+    // Enregistrer un paiement partiel de 5000 FCFA.
+    loyers[0].payer(Montant(5000));
+
+    std::cout << "Montant paye avant sauvegarde : "
+              << loyers[0].montantPaye() << '\n';
 
     sauvegarderLoyers("loyers.csv", loyers);
 
@@ -360,6 +366,14 @@ try {
 
     std::cout << "Nombre de loyers charges : "
               << loyersCharges.size() << '\n';
+
+    if (!loyersCharges.empty()) {
+        std::cout << "Montant paye apres rechargement : "
+                  << loyersCharges[0].montantPaye() << '\n';
+
+        std::cout << "Reste a payer apres rechargement : "
+                  << loyersCharges[0].impaye() << '\n';
+    }
     return 0;
 }
 
