@@ -214,9 +214,10 @@ try {
 
     const auto impayes = echeancier.impayes(decembre);
 
-    for (const Loyer& loyer : impayes) {
-        std::cout << loyer.matricule()
-                  << " : " << loyer.impaye() << '\n';
+    for (const Loyer& loyerImpaye : impayes) {
+    std::cout << loyerImpaye.matricule()
+              << " : " << loyerImpaye.impaye() << '\n';
+
     }
 
     std::cout << "\n--- TEST DU PAIEMENT EXCESSIF ---\n";
