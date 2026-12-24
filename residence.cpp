@@ -1,8 +1,8 @@
 #include "residence.hpp"
 
-Residence::Residence(const std::string& nom,
-                     const std::string& adresse)
-    : nom(nom), adresse(adresse)
+Residence::Residence(const std::string& pNom,
+                     const std::string& pAdresse)
+    : nom(pNom), adresse(pAdresse)
 {
 }
 
@@ -25,11 +25,11 @@ bool Residence::ajouterBatiment(const Batiment& batiment)
     return true;
 }
 
-bool Residence::supprimerBatiment(const std::string& nom)
+bool Residence::supprimerBatiment(const std::string& nomBatiment)
 {
     for (auto it = batiments.begin(); it != batiments.end(); ++it)
     {
-        if (it->getNom() == nom)
+        if (it->getNom() == nomBatiment)
         {
             for (const auto& chambre : it->getChambres())
             {
@@ -45,11 +45,11 @@ bool Residence::supprimerBatiment(const std::string& nom)
     return false;
 }
 
-Batiment* Residence::rechercherBatiment(const std::string& nom)
+Batiment* Residence::rechercherBatiment(const std::string& nomBatiment)
 {
     for (auto& batiment : batiments)
     {
-        if (batiment.getNom() == nom)
+        if (batiment.getNom() == nomBatiment)
             return &batiment;
     }
 
@@ -57,11 +57,11 @@ Batiment* Residence::rechercherBatiment(const std::string& nom)
 }
 
 const Batiment* Residence::rechercherBatiment(
-    const std::string& nom) const
+    const std::string& nomBatiment) const
 {
     for (const auto& batiment : batiments)
     {
-        if (batiment.getNom() == nom)
+        if (batiment.getNom() == nomBatiment)
             return &batiment;
     }
 

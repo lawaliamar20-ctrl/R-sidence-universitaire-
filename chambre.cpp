@@ -1,14 +1,14 @@
 #include "chambre.hpp"
 #include <stdexcept>
 
-Chambre::Chambre(int numero, TypeChambre type,
-                 int capacite, int nombreOccupants,
-                 EtatChambre etat)
-    : numero(numero),
-      type(type),
-      capacite(capacite),
-      nombreOccupants(nombreOccupants),
-      etat(etat)
+Chambre::Chambre(int pNumero, TypeChambre pType,
+                 int pCapacite, int pNombreOccupants,
+                 EtatChambre pEtat)
+    : numero(pNumero),
+      type(pType),
+      capacite(pCapacite),
+      nombreOccupants(pNombreOccupants),
+      etat(pEtat)
 {
     if (numero <= 0)
         throw std::invalid_argument("Numero invalide");

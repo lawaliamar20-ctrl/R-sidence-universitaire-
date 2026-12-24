@@ -1,7 +1,7 @@
 #include "batiment.hpp"
 
-Batiment::Batiment(const std::string& nom)
-    : nom(nom)
+Batiment::Batiment(const std::string& pNom)
+    : nom(pNom)
 {
 }
 
