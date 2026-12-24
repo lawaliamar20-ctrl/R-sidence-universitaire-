@@ -16,6 +16,11 @@ add_executable(residences
     src/Echeancier.cpp
     src/EtatDesLieux.cpp
     src/CsvLogement.cpp
+    
+    # Module : Residences, Batiments, Chambres
+    chambre.cpp
+    batiment.cpp
+    residence.cpp
 )
 
 
