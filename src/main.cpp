@@ -360,6 +360,26 @@ try {
 
     std::cout << "Nombre de demandes chargees : "
               << demandesChargees.size() << '\n';
+    if (!demandesChargees.empty()) {
+    const auto& demande = demandesChargees[0];
+
+    std::cout << "Boursier apres rechargement : "
+              << (demande.boursier() ? "Oui" : "Non") << '\n';
+
+    std::cout << "Region apres rechargement : "
+              << demande.region() << '\n';
+
+    std::cout << "Type de chambre apres rechargement : "
+              << demande.typeChambre() << '\n';
+
+    if (demande.boursier() == true &&
+        demande.region() == "Agadez" &&
+        demande.typeChambre() == "Individuelle") {
+        std::cout << "Verification de la persistance : OK\n";
+    } else {
+        std::cout << "Verification de la persistance : ECHEC\n";
+    }
+}
 
         std::cout << "\n--- TEST DE SAUVEGARDE DES LOYERS ---\n";
 
