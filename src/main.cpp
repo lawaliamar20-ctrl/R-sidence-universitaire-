@@ -22,15 +22,15 @@ int main()
             "90000000"
         );
 
-        etudiant.modifierMoyenne(15.5);
-        etudiant.afficherInformations();
-
-       DemandeLogement demande{
+        DemandeLogement demande{
     etudiant.getMatricule(),
     25,
     SituationSociale::Modeste,
     15,
-    1
+    1,
+    true,
+    "Agadez",
+    "Individuelle"
 };
 
 std::cout << "\n--- TEST DE LA CLASSE DEMANDE LOGEMENT ---\n";
@@ -41,11 +41,19 @@ std::cout << "Situation sociale : "
           << versTexte(demande.situationSociale()) << '\n';
 std::cout << "Moyenne : " << demande.moyenne() << "/20\n";
 std::cout << "Numero de depot : " << demande.numeroDepot() << '\n';std::cout << "\n--- TESTS DES CAS INVALIDES ---\n";
+std::cout << "Boursier : "
+          << (demande.boursier() ? "Oui" : "Non") << '\n';
+
+std::cout << "Region : " << demande.region() << '\n';
+
+std::cout << "Type de chambre : "
+          << demande.typeChambre() << '\n';
 
 // Test 1 : distance negative
 try {
-    DemandeLogement test{
-        "ETU002", -5, SituationSociale::Modeste, 12, 2
+    DemandeLogement testDistance{
+        "ETU002", -5, SituationSociale::Modeste, 12, 2,
+        false, "Maradi", "Individuelle"
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus de la distance negative : OK\n";
@@ -53,17 +61,19 @@ try {
 
 // Test 2 : moyenne superieure a 20
 try {
-    DemandeLogement test{
-        "ETU002", 10, SituationSociale::Modeste, 21, 2
+    DemandeLogement testMoyenne{
+        "ETU002", 10, SituationSociale::Modeste, 21, 2,
+        false, "Maradi", "Individuelle"
     };
 } catch (const std::invalid_argument&) {
-    std::cout << "Refus de la moyenne superieure a 20 : OK\n";
+    std::cout << "Refus de la moyenne invalide : OK\n";
 }
 
 // Test 3 : numero de depot invalide
 try {
-    DemandeLogement test{
-        "ETU002", 10, SituationSociale::Modeste, 12, 0
+    DemandeLogement testDepot{
+        "ETU002", 10, SituationSociale::Modeste, 12, 0,
+        false, "Maradi", "Individuelle"
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus du numero de depot invalide : OK\n";
@@ -71,12 +81,14 @@ try {
 
 // Test 4 : situation sociale inconnue
 try {
-    DemandeLogement test{
-        "ETU002", 10, static_cast<SituationSociale>(99), 12, 2
+    DemandeLogement testSituation{
+        "ETU002", 10, static_cast<SituationSociale>(99), 12, 2,
+        false, "Maradi", "Individuelle"
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus de la situation sociale inconnue : OK\n";
 }
+
 std::cout << "\n--- TEST DE LA CLASSE MOIS ---\n";
 
 Mois mois(2026, 12);
@@ -328,14 +340,17 @@ try {
     std::cout << "\n--- TEST DE SAUVEGARDE CSV ---\n";
 
     std::vector<DemandeLogement> demandes = {
-        DemandeLogement(
-            "ETU001",
-            25,
-            SituationSociale::Modeste,
-            15,
-            1
-        )
-    };
+    DemandeLogement(
+        "ETU001",
+        25,
+        SituationSociale::Modeste,
+        15,
+        1,
+        true,
+        "Agadez",
+        "Individuelle"
+    )
+};
 
     sauvegarderDemandes("demandes.csv", demandes);
 

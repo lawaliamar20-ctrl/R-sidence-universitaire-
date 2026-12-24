@@ -74,16 +74,19 @@ void sauvegarderDemandes(
         throw std::runtime_error("Impossible de créer le fichier : " + chemin);
     }
 
-    fichier << "matricule;distanceKm;situationSociale;moyenne;numeroDepot\n";
+    fichier << "matricule;distanceKm;situationSociale;moyenne;numeroDepot;boursier;region;typeChambre\n";
 
     for (const auto& demande : demandes) {
-        fichier
-            << demande.matricule() << ';'
-            << demande.distanceKm() << ';'
-            << versTexte(demande.situationSociale()) << ';'
-            << demande.moyenne() << ';'
-            << demande.numeroDepot() << '\n';
-    }
+    fichier
+        << demande.matricule() << ';'
+        << demande.distanceKm() << ';'
+        << versTexte(demande.situationSociale()) << ';'
+        << demande.moyenne() << ';'
+        << demande.numeroDepot() << ';'
+        << (demande.boursier() ? "1" : "0") << ';'
+        << demande.region() << ';'
+        << demande.typeChambre() << '\n';
+}
 
     if (!fichier) {
         throw std::runtime_error("Erreur pendant la sauvegarde des demandes.");
@@ -101,9 +104,9 @@ std::vector<DemandeLogement> chargerDemandes(const std::string& chemin)
     std::string ligne;
 
     if (!std::getline(fichier, ligne) ||
-        ligne != "matricule;distanceKm;situationSociale;moyenne;numeroDepot") {
-        throw std::runtime_error("En-tête CSV des demandes invalide.");
-    }
+    ligne != "matricule;distanceKm;situationSociale;moyenne;numeroDepot;boursier;region;typeChambre") {
+    throw std::runtime_error("En-tête CSV des demandes invalide.");
+}
 
     std::vector<DemandeLogement> demandes;
     int numeroLigne = 1;
@@ -118,17 +121,24 @@ std::vector<DemandeLogement> chargerDemandes(const std::string& chemin)
         try {
             const auto champs = decouperLigne(ligne);
 
-            if (champs.size() != 5) {
-                throw std::invalid_argument("Nombre de champs incorrect.");
-            }
+            if (champs.size() != 8) {
+    throw std::invalid_argument("Nombre de champs incorrect.");
+}
 
-            demandes.emplace_back(
-                champs[0],
-                lireEntier(champs[1]),
-                depuisTexte(champs[2]),
-                lireEntier(champs[3]),
-                lireEntier(champs[4])
-            );
+            if (champs[5] != "0" && champs[5] != "1") {
+    throw std::invalid_argument("Valeur boursier invalide.");
+}
+
+demandes.emplace_back(
+    champs[0],
+    lireEntier(champs[1]),
+    depuisTexte(champs[2]),
+    lireEntier(champs[3]),
+    lireEntier(champs[4]),
+    champs[5] == "1",
+    champs[6],
+    champs[7]
+);
         } catch (const std::exception& erreur) {
             throw std::runtime_error(
                 "Erreur dans demandes.csv, ligne "
