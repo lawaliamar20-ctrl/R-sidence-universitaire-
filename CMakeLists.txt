@@ -38,3 +38,24 @@ target_compile_options(residences PRIVATE ${OPTIONS_AVERTISSEMENTS_STRICTES})
 
 enable_testing()
 add_subdirectory(verification)
+# Liaison statique des bibliotheques MinGW sous Windows
+if(MINGW)
+    target_link_options(residences PRIVATE
+        -static-libgcc
+        -static-libstdc++
+    )
+
+    foreach(test_target
+        verification_score
+        verification_politiques
+        verification_reference
+        verification_departage
+    )
+        if(TARGET ${test_target})
+            target_link_options(${test_target} PRIVATE
+                -static-libgcc
+                -static-libstdc++
+            )
+        endif()
+    endforeach()
+endif()
