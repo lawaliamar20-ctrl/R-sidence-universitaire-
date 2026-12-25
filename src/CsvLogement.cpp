@@ -1,6 +1,6 @@
 #include "CsvLogement.hpp"
 #include "SituationSociale.hpp"
-
+#include "../chambre.hpp"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -23,6 +23,31 @@ static std::vector<std::string> decouperLigne(const std::string& ligne)
     }
 
     return champs;
+}
+// Convertir TypeChambre en texte pour le CSV
+static std::string typeChambreVersTexte(TypeChambre type)
+{
+    switch (type) {
+        case TypeChambre::Simple:
+            return "Simple";
+
+        case TypeChambre::Double:
+            return "Double";
+    }
+
+    throw std::invalid_argument("Type de chambre invalide.");
+}
+
+// Convertir le texte du CSV en TypeChambre
+static TypeChambre typeChambreDepuisTexte(const std::string& texte)
+{
+    if (texte == "Simple")
+        return TypeChambre::Simple;
+
+    if (texte == "Double")
+        return TypeChambre::Double;
+
+    throw std::invalid_argument("Type de chambre inconnu : " + texte);
 }
 
 // Convertit un texte en entier en vérifiant toute la chaîne.
@@ -71,42 +96,52 @@ void sauvegarderDemandes(
     std::ofstream fichier(chemin);
 
     if (!fichier) {
-        throw std::runtime_error("Impossible de créer le fichier : " + chemin);
+        throw std::runtime_error(
+            "Impossible de créer le fichier : " + chemin);
     }
 
-    fichier << "matricule;distanceKm;situationSociale;moyenne;numeroDepot;boursier;region;typeChambre\n";
+    fichier << "matricule;distanceKm;situationSociale;moyenne;"
+               "numeroDepot;typeChambre;boursier;domicileHorsRegion\n";
 
     for (const auto& demande : demandes) {
-    fichier
-        << demande.matricule() << ';'
-        << demande.distanceKm() << ';'
-        << versTexte(demande.situationSociale()) << ';'
-        << demande.moyenne() << ';'
-        << demande.numeroDepot() << ';'
-        << (demande.boursier() ? "1" : "0") << ';'
-        << demande.region() << ';'
-        << demande.typeChambre() << '\n';
-}
+        fichier
+            << demande.matricule() << ';'
+            << demande.distanceKm() << ';'
+            << versTexte(demande.situationSociale()) << ';'
+            << demande.moyenne() << ';'
+            << demande.numeroDepot() << ';'
+            << typeChambreVersTexte(demande.typeChambre()) << ';'
+            << (demande.boursier() ? "1" : "0") << ';'
+            << (demande.domicileHorsRegion() ? "1" : "0")
+            << '\n';
+    }
 
     if (!fichier) {
-        throw std::runtime_error("Erreur pendant la sauvegarde des demandes.");
+        throw std::runtime_error(
+            "Erreur pendant la sauvegarde des demandes.");
     }
 }
 
-std::vector<DemandeLogement> chargerDemandes(const std::string& chemin)
+std::vector<DemandeLogement> chargerDemandes(
+    const std::string& chemin)
 {
     std::ifstream fichier(chemin);
 
     if (!fichier) {
-        throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
+        throw std::runtime_error(
+            "Impossible d'ouvrir le fichier : " + chemin);
     }
 
     std::string ligne;
 
-    if (!std::getline(fichier, ligne) ||
-    ligne != "matricule;distanceKm;situationSociale;moyenne;numeroDepot;boursier;region;typeChambre") {
-    throw std::runtime_error("En-tête CSV des demandes invalide.");
-}
+    const std::string entete =
+        "matricule;distanceKm;situationSociale;moyenne;"
+        "numeroDepot;typeChambre;boursier;domicileHorsRegion";
+
+    if (!std::getline(fichier, ligne) || ligne != entete) {
+        throw std::runtime_error(
+            "En-tête CSV des demandes invalide.");
+    }
 
     std::vector<DemandeLogement> demandes;
     int numeroLigne = 1;
@@ -122,33 +157,42 @@ std::vector<DemandeLogement> chargerDemandes(const std::string& chemin)
             const auto champs = decouperLigne(ligne);
 
             if (champs.size() != 8) {
-    throw std::invalid_argument("Nombre de champs incorrect.");
-}
+                throw std::invalid_argument(
+                    "Nombre de champs incorrect.");
+            }
 
-            if (champs[5] != "0" && champs[5] != "1") {
-    throw std::invalid_argument("Valeur boursier invalide.");
-}
+            if (champs[6] != "0" && champs[6] != "1") {
+                throw std::invalid_argument(
+                    "Valeur boursier invalide.");
+            }
 
-demandes.emplace_back(
-    champs[0],
-    lireEntier(champs[1]),
-    depuisTexte(champs[2]),
-    lireEntier(champs[3]),
-    lireEntier(champs[4]),
-    champs[5] == "1",
-    champs[6],
-    champs[7]
-);
+            if (champs[7] != "0" && champs[7] != "1") {
+                throw std::invalid_argument(
+                    "Valeur domicileHorsRegion invalide.");
+            }
+
+            demandes.emplace_back(
+                champs[0],
+                lireEntier(champs[1]),
+                depuisTexte(champs[2]),
+                lireEntier(champs[3]),
+                lireEntier(champs[4]),
+                typeChambreDepuisTexte(champs[5]),
+                champs[6] == "1",
+                champs[7] == "1"
+            );
+
         } catch (const std::exception& erreur) {
             throw std::runtime_error(
                 "Erreur dans demandes.csv, ligne "
-                + std::to_string(numeroLigne) + " : " + erreur.what()
-            );
+                + std::to_string(numeroLigne)
+                + " : " + erreur.what());
         }
     }
 
     return demandes;
 }
+
 
 // ==================== LOYERS ====================
 

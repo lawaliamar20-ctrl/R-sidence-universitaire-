@@ -1,6 +1,6 @@
 #pragma once
-
 #include "SituationSociale.hpp"
+#include "../chambre.hpp"
 
 #include <string>
 
@@ -12,9 +12,9 @@ private:
     SituationSociale situationSociale_;
     int moyenne_;
     int numeroDepot_;
+    TypeChambre typeChambre_;
     bool boursier_;
-    std::string region_;
-    std::string typeChambre_;
+    bool domicileHorsRegion_;
 
 public:
     DemandeLogement(const std::string& matricule,
@@ -22,16 +22,16 @@ public:
                     SituationSociale situationSociale,
                     int moyenne,
                     int numeroDepot,
+                    TypeChambre typeChambre,
                     bool boursier,
-                    const std::string& region,
-                    const std::string& typeChambre);
+                    bool domicileHorsRegion);
 
     [[nodiscard]] const std::string& matricule() const noexcept;
     [[nodiscard]] int distanceKm() const noexcept;
     [[nodiscard]] SituationSociale situationSociale() const noexcept;
     [[nodiscard]] int moyenne() const noexcept;
     [[nodiscard]] int numeroDepot() const noexcept;
+    [[nodiscard]] TypeChambre typeChambre() const noexcept;
     [[nodiscard]] bool boursier() const noexcept;
-    [[nodiscard]] const std::string& region() const noexcept;
-    [[nodiscard]] const std::string& typeChambre() const noexcept;
+    [[nodiscard]] bool domicileHorsRegion() const noexcept;
 };
