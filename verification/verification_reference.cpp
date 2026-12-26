@@ -10,18 +10,8 @@ namespace {
 
 DemandeLogement demande(int km, SituationSociale situation, int moyenne)
 {
-    return DemandeLogement{
-    "ETU001",
-    km,
-    situation,
-    moyenne,
-    1,
-    false,
-    "Agadez",
-    "Individuelle"
-   };
+    return DemandeLogement{"ETU001", km, situation, moyenne, 1};
 }
-
 
 // Vrai si construire une politique avec ce barème lève std::invalid_argument.
 bool bareme_refuse(const Bareme& bareme)

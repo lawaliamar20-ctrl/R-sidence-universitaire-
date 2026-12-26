@@ -28,16 +28,7 @@ private:
 
 DemandeLogement uneDemande()
 {
-    return DemandeLogement{
-    "ETU001",
-    100,
-    SituationSociale::Aucune,
-    10,
-    1,
-    false,
-    "Agadez",
-    "Individuelle"
-};
+    return DemandeLogement{"ETU001", 100, SituationSociale::Aucune, 10, 1};
 }
 
 // Vrai si score() refuse la valeur imposée (std::invalid_argument).

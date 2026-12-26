@@ -5,7 +5,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Programme principal
 add_executable(residences
     src/main.cpp
     src/Etudiant.cpp
@@ -17,6 +16,9 @@ add_executable(residences
     src/Echeancier.cpp
     src/EtatDesLieux.cpp
     src/CsvLogement.cpp
+    chambre.cpp
+    batiment.cpp
+    residence.cpp
 )
 
 target_include_directories(residences PRIVATE include)
@@ -26,7 +28,6 @@ target_compile_options(residences PRIVATE
     -Wextra
 )
 
-# Test de persistance CSV
 add_executable(verification_persistance
     verification/verification_persistance.cpp
     src/DemandeLogement.cpp
@@ -46,4 +47,3 @@ target_compile_options(verification_persistance PRIVATE
     -Wall
     -Wextra
 )
-
