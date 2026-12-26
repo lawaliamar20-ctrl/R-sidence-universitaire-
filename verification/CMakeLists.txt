@@ -15,6 +15,8 @@ add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/Departage.cpp
     ${PROJECT_SOURCE_DIR}/src/DemandeLogement.cpp
     ${PROJECT_SOURCE_DIR}/src/SituationSociale.cpp
+    ${PROJECT_SOURCE_DIR}/src/Attribution.cpp
+    ${PROJECT_SOURCE_DIR}/src/Mois.cpp
 )
 target_include_directories(attribution PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_options(attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
@@ -33,3 +35,8 @@ add_executable(verification_departage verification_departage.cpp)
 target_link_libraries(verification_departage PRIVATE attribution)
 target_compile_options(verification_departage PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_departage COMMAND verification_departage)
+
+add_executable(verification_attribution verification_attribution.cpp)
+target_link_libraries(verification_attribution PRIVATE attribution)
+target_compile_options(verification_attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_attribution COMMAND verification_attribution)
