@@ -33,3 +33,71 @@ add_executable(verification_departage verification_departage.cpp)
 target_link_libraries(verification_departage PRIVATE attribution)
 target_compile_options(verification_departage PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_departage COMMAND verification_departage)
+
+# Tests de Residences, Batiments et Chambres
+add_executable(verification_residence
+    verification_residence.cpp
+    ../chambre.cpp
+    ../batiment.cpp
+    ../residence.cpp
+)
+
+target_include_directories(verification_residence PRIVATE
+    ${PROJECT_SOURCE_DIR}
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(verification_residence PRIVATE
+    -Wall
+    -Wextra
+    -Wshadow
+)
+
+if(MINGW)
+    target_link_options(verification_residence PRIVATE
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+add_test(
+    NAME verification_residence
+    COMMAND verification_residence
+)
+
+# Tests CSV du Membre 1
+
+add_executable(verification_csv
+    verification_csv.cpp
+    ../chambre.cpp
+    ../batiment.cpp
+    ../residence.cpp
+    ../src/csv.cpp
+)
+
+target_include_directories(verification_csv PRIVATE
+    ${PROJECT_SOURCE_DIR}
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(verification_csv PRIVATE
+    -Wall
+    -Wextra
+    -Wshadow
+)
+
+if(MINGW)
+    target_link_options(verification_csv PRIVATE
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+add_test(
+    NAME verification_csv
+    COMMAND verification_csv
+)
+
+set_tests_properties(verification_csv PROPERTIES
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+)
