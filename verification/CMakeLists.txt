@@ -58,7 +58,95 @@ target_link_libraries(verification_departage PRIVATE attribution)
 target_compile_options(verification_departage PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_departage COMMAND verification_departage)
 
+# Tests de Residences, Batiments et Chambres
+add_executable(verification_residence
+    verification_residence.cpp
+    ../chambre.cpp
+    ../batiment.cpp
+    ../residence.cpp
+)
+
+target_include_directories(verification_residence PRIVATE
+    ${PROJECT_SOURCE_DIR}
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(verification_residence PRIVATE
+    -Wall
+    -Wextra
+    -Wshadow
+)
+
+if(MINGW)
+    target_link_options(verification_residence PRIVATE
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+add_test(
+    NAME verification_residence
+    COMMAND verification_residence
+)
+
+# Tests CSV du Membre 1
+
+add_executable(verification_csv
+    verification_csv.cpp
+    ../chambre.cpp
+    ../batiment.cpp
+    ../residence.cpp
+    ../src/csv.cpp
+)
+
+target_include_directories(verification_csv PRIVATE
+    ${PROJECT_SOURCE_DIR}
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(verification_csv PRIVATE
+    -Wall
+    -Wextra
+    -Wshadow
+)
+
+if(MINGW)
+    target_link_options(verification_csv PRIVATE
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+add_test(
+    NAME verification_csv
+    COMMAND verification_csv
+)
+
+set_tests_properties(verification_csv PROPERTIES
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+)
 add_executable(verification_attribution verification_attribution.cpp)
 target_link_libraries(verification_attribution PRIVATE attribution)
 target_compile_options(verification_attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_attribution COMMAND verification_attribution)
+
+# Statistiques (Membre 3) : s'appuie sur la résidence du Membre 1 et l'échéancier du Membre 2.
+add_library(statistique STATIC
+    ${PROJECT_SOURCE_DIR}/src/Statistique.cpp
+    ${PROJECT_SOURCE_DIR}/src/Echeancier.cpp
+    ${PROJECT_SOURCE_DIR}/src/Loyer.cpp
+    ${PROJECT_SOURCE_DIR}/src/Montant.cpp
+    ${PROJECT_SOURCE_DIR}/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/residence.cpp
+)
+target_include_directories(statistique PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
+target_link_libraries(statistique PUBLIC attribution)
+target_compile_options(statistique PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+add_executable(verification_statistique verification_statistique.cpp)
+target_link_libraries(verification_statistique PRIVATE statistique)
+target_compile_options(verification_statistique PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_statistique COMMAND verification_statistique)
+
+file(MAKE_DIRECTORY ${PROJECT_SOURCE_DIR}/donnees)

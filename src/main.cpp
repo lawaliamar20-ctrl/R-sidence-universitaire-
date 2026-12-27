@@ -30,7 +30,10 @@ int main()
     25,
     SituationSociale::Modeste,
     15,
-    1
+    1,
+    TypeChambre::Simple,
+    false,
+    false
 };
 
 std::cout << "\n--- TEST DE LA CLASSE DEMANDE LOGEMENT ---\n";
@@ -45,7 +48,8 @@ std::cout << "Numero de depot : " << demande.numeroDepot() << '\n';std::cout << 
 // Test 1 : distance negative
 try {
     DemandeLogement test{
-        "ETU002", -5, SituationSociale::Modeste, 12, 2
+        "ETU002", -5, SituationSociale::Modeste, 12, 2,
+        TypeChambre::Simple, false, false
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus de la distance negative : OK\n";
@@ -54,7 +58,8 @@ try {
 // Test 2 : moyenne superieure a 20
 try {
     DemandeLogement test{
-        "ETU002", 10, SituationSociale::Modeste, 21, 2
+        "ETU002", 10, SituationSociale::Modeste, 21, 2,
+        TypeChambre::Simple, false, false
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus de la moyenne superieure a 20 : OK\n";
@@ -63,7 +68,8 @@ try {
 // Test 3 : numero de depot invalide
 try {
     DemandeLogement test{
-        "ETU002", 10, SituationSociale::Modeste, 12, 0
+        "ETU002", 10, SituationSociale::Modeste, 12, 0,
+        TypeChambre::Simple, false, false
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus du numero de depot invalide : OK\n";
@@ -72,7 +78,8 @@ try {
 // Test 4 : situation sociale inconnue
 try {
     DemandeLogement test{
-        "ETU002", 10, static_cast<SituationSociale>(99), 12, 2
+        "ETU002", 10, static_cast<SituationSociale>(99), 12, 2,
+        TypeChambre::Simple, false, false
     };
 } catch (const std::invalid_argument&) {
     std::cout << "Refus de la situation sociale inconnue : OK\n";
@@ -334,7 +341,10 @@ try {
             25,
             SituationSociale::Modeste,
             15,
-            1
+            1,
+            TypeChambre::Simple,
+            false,
+            false
         )
     };
 

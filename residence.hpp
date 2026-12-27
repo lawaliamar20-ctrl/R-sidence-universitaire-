@@ -19,12 +19,18 @@ public:
 
     bool ajouterBatiment(const Batiment& batiment);
 
+    bool ajouterChambre(const std::string& nomBatiment,
+         const Chambre& chambre);
+
     bool supprimerBatiment(const std::string& nom);
 
     Batiment* rechercherBatiment(const std::string& nom);
 
     const Batiment* rechercherBatiment(
         const std::string& nom) const;
+
+    Chambre* rechercherChambre(int numero);
+        const Chambre* rechercherChambre(int numero) const;
 
     int getNombreBatiments() const;
 

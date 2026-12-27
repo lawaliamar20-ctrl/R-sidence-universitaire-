@@ -10,7 +10,7 @@ namespace {
 
 DemandeLogement demande(int km, SituationSociale situation, int moyenne)
 {
-    return DemandeLogement{"ETU001", km, situation, moyenne, 1};
+    return DemandeLogement{"ETU001", km, situation, moyenne, 1, TypeChambre::Simple, false, false};
 }
 
 // Vrai si construire une politique avec ce barème lève std::invalid_argument.
