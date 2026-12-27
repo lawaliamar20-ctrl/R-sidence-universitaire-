@@ -1,0 +1,389 @@
+// Menu du module Residences. Role : lire les saisies, appeler le service, afficher.
+// Les regles d'attribution restent dans ServiceResidences ; les calculs dans statistique.
+
+#include "CsvAttribution.hpp"
+#include "CsvLogement.hpp"
+#include "PolitiqueReference.hpp"
+#include "ServiceResidences.hpp"
+#include "Statistique.hpp"
+#include "csv.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <charconv>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+
+namespace fs = std::filesystem;
+
+// Fin de l'entree standard (Ctrl+D) : on quitte sans rien enregistrer.
+struct FinEntree {};
+
+std::string lireLigne(const std::string& invite)
+{
+    std::cout << invite << " : " << std::flush;
+    std::string ligne;
+    if (!std::getline(std::cin, ligne)) {
+        throw FinEntree{};
+    }
+    if (!ligne.empty() && ligne.back() == '\r') {
+        ligne.pop_back();
+    }
+    return ligne;
+}
+
+std::optional<long long> versNombre(const std::string& texte)
+{
+    long long valeur{};
+    const char* const fin{texte.data() + texte.size()};
+    const auto resultat{std::from_chars(texte.data(), fin, valeur)};
+    if (texte.empty() || resultat.ec != std::errc{} || resultat.ptr != fin) {
+        return std::nullopt;
+    }
+    return valeur;
+}
+
+long long lireNombre(const std::string& invite, long long minimum, long long maximum)
+{
+    while (true) {
+        const auto valeur{versNombre(lireLigne(invite))};
+        if (valeur && *valeur >= minimum && *valeur <= maximum) {
+            return *valeur;
+        }
+        std::cout << "Saisie invalide : nombre entre " << minimum << " et " << maximum << ".\n";
+    }
+}
+
+bool lireOuiNon(const std::string& invite)
+{
+    while (true) {
+        const std::string texte{lireLigne(invite + " (o/n)")};
+        if (texte == "o" || texte == "n") {
+            return texte == "o";
+        }
+        std::cout << "Repondre o ou n.\n";
+    }
+}
+
+// Lettres, chiffres, '-' et '_' : aucun caractere ne peut casser les fichiers CSV.
+std::string lireMatricule()
+{
+    while (true) {
+        const std::string texte{lireLigne("Matricule")};
+        const bool valide{!texte.empty() && std::ranges::all_of(texte, [](unsigned char c) {
+            return std::isalnum(c) != 0 || c == '-' || c == '_';
+        })};
+        if (valide) {
+            return texte;
+        }
+        std::cout << "Matricule invalide (lettres, chiffres, - ou _).\n";
+    }
+}
+
+Mois lireMois(const std::string& invite)
+{
+    const int annee{static_cast<int>(lireNombre(invite + ", annee", 2000, 2100))};
+    const auto mois{static_cast<unsigned int>(lireNombre(invite + ", mois", 1, 12))};
+    return Mois{annee, mois};
+}
+
+struct Donnees {
+    fs::path dossier;
+    ServiceResidences service;
+    Echeancier echeancier;
+    std::vector<DemandeLogement> demandes; // demandes en attente, pour la sauvegarde
+};
+
+std::string chemin(const fs::path& dossier, const char* nom)
+{
+    return (dossier / nom).string();
+}
+
+// Ordre impose : chambres, service, restauration, puis demandes et loyers.
+Donnees charger(const fs::path& dossier, const Mois& moisEntree)
+{
+    const std::string chambres{chemin(dossier, "chambres.csv")};
+    Residence residence{"Residence universitaire", "Niamey"};
+    if (!csv::chargerChambres(residence, chambres)) {
+        throw std::runtime_error("Fichier absent ou invalide : " + chambres);
+    }
+
+    ServiceResidences service{std::move(residence), std::make_unique<PolitiqueReference>(), moisEntree};
+
+    const std::string attributions{chemin(dossier, "attributions.csv")};
+    if (fs::exists(attributions)) {
+        auto sauvegarde{chargerAttributions(attributions)};
+        service.restaurer(std::move(sauvegarde.attributions), sauvegarde.prochainRang);
+    } else if (service.residence().getNombreOccupants() > 0) {
+        throw std::runtime_error("Des chambres sont occupees mais " + attributions + " est absent.");
+    }
+
+    Donnees donnees{dossier, std::move(service), Echeancier{}, {}};
+
+    const std::string demandes{chemin(dossier, "demandes.csv")};
+    if (fs::exists(demandes)) {
+        for (const DemandeLogement& demande : chargerDemandes(demandes)) {
+            donnees.service.deposerDemande(demande);
+            donnees.demandes.push_back(demande);
+        }
+    }
+
+    const std::string loyers{chemin(dossier, "loyers.csv")};
+    if (fs::exists(loyers)) {
+        for (const Loyer& loyer : chargerLoyers(loyers)) {
+            donnees.echeancier.emettre(loyer);
+        }
+    }
+    return donnees;
+}
+
+// Tout est ecrit sous des noms temporaires, puis renomme : un echec d'ecriture
+// ne touche a aucun ancien fichier.
+void sauvegarder(const Donnees& donnees)
+{
+    const auto temporaire = [&donnees](const char* nom) { return chemin(donnees.dossier, nom) + ".tmp"; };
+
+    if (!csv::sauvegarderChambres(donnees.service.residence(), temporaire("chambres.csv"))) {
+        throw std::runtime_error("Impossible d'enregistrer les chambres.");
+    }
+    sauvegarderAttributions(temporaire("attributions.csv"), donnees.service.attributions(),
+                            donnees.service.prochainRang());
+    sauvegarderDemandes(temporaire("demandes.csv"), donnees.demandes);
+    sauvegarderLoyers(temporaire("loyers.csv"), donnees.echeancier.loyers());
+
+    for (const char* nom : {"chambres.csv", "attributions.csv", "demandes.csv", "loyers.csv"}) {
+        fs::rename(temporaire(nom), chemin(donnees.dossier, nom));
+    }
+}
+
+bool estLoge(const Residence& residence, const std::string& matricule)
+{
+    for (const Batiment& batiment : residence.getBatiments()) {
+        for (const Chambre& chambre : batiment.getChambres()) {
+            if (std::ranges::find(chambre.getOccupants(), matricule) != chambre.getOccupants().end()) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void deposer(Donnees& donnees)
+{
+    const std::string matricule{lireMatricule()};
+    const int km{static_cast<int>(lireNombre("Distance du domicile (km)", 0, 5000))};
+    const auto situation{static_cast<SituationSociale>(
+        lireNombre("Situation (0 aucune, 1 modeste, 2 precaire)", 0, 2))};
+    const int moyenne{static_cast<int>(lireNombre("Moyenne (0 a 20)", 0, 20))};
+    const auto type{lireNombre("Chambre (1 simple, 2 double)", 1, 2) == 1 ? TypeChambre::Simple
+                                                                        : TypeChambre::Double};
+    const bool boursier{lireOuiNon("Boursier")};
+    const bool horsRegion{lireOuiNon("Domicile hors de la region")};
+
+    int depot{1};
+    for (const DemandeLogement& d : donnees.demandes) {
+        depot = std::max(depot, d.numeroDepot() + 1);
+    }
+
+    const DemandeLogement demande{matricule, km, situation, moyenne, depot, type, boursier, horsRegion};
+    donnees.service.deposerDemande(demande);
+    donnees.demandes.push_back(demande);
+    std::cout << "Demande enregistree, numero de depot " << depot << ".\n";
+}
+
+void afficherClassement(const Donnees& donnees)
+{
+    const PolitiqueReference politique{};
+    const auto classement{donnees.service.classement()};
+    if (classement.empty()) {
+        std::cout << "Aucune demande en attente.\n";
+    }
+    int place{1};
+    for (const DemandeLogement& d : classement) {
+        std::cout << place++ << ". " << d.matricule() << "  score " << politique.score(d).valeur()
+                  << "  depot " << d.numeroDepot() << '\n';
+    }
+}
+
+void attribuer(Donnees& donnees)
+{
+    const auto nouvelles{donnees.service.attribuer()};
+    for (const Attribution& a : nouvelles) {
+        std::cout << a.matricule() << " -> chambre " << a.numeroChambre() << " (rang " << a.rang() << ")\n";
+        std::erase_if(donnees.demandes,
+                      [&a](const DemandeLogement& d) { return d.matricule() == a.matricule(); });
+    }
+    std::cout << nouvelles.size() << " attribution(s), " << donnees.service.nombreEnAttente()
+              << " demande(s) en attente.\n";
+}
+
+void emettreLoyer(Donnees& donnees)
+{
+    const std::string matricule{lireMatricule()};
+    if (!estLoge(donnees.service.residence(), matricule)) {
+        throw std::invalid_argument("Loyer refuse : " + matricule + " n'est pas loge.");
+    }
+    const Mois mois{lireMois("Loyer")};
+    const Montant montant{lireNombre("Montant (FCFA)", 1, 10'000'000)};
+    donnees.echeancier.emettre(Loyer{matricule, mois, montant});
+    std::cout << "Loyer emis.\n";
+}
+
+void payerLoyer(Donnees& donnees)
+{
+    const std::string matricule{lireMatricule()};
+    const Mois mois{lireMois("Loyer")};
+    const Montant montant{lireNombre("Montant paye (FCFA)", 1, 10'000'000)};
+    donnees.echeancier.payer(matricule, mois, montant);
+    std::cout << "Paiement enregistre.\n";
+}
+
+void afficherOccupation(const Donnees& donnees)
+{
+    for (const auto& element : statistique::occupationParBatiment(donnees.service.residence())) {
+        std::cout << "Batiment " << element.batiment << " : " << element.occupees << '/' << element.places
+                  << " places (" << element.taux() << " %)\n";
+    }
+}
+
+void afficherImpayes(const Donnees& donnees)
+{
+    const Mois mois{lireMois("Impayes")};
+    for (const Loyer& loyer : donnees.echeancier.impayes(mois)) {
+        std::cout << loyer.matricule() << " : reste " << loyer.impaye() << '\n';
+    }
+    const auto bilan{statistique::bilanImpayes(donnees.echeancier, mois)};
+    std::cout << bilan.nombre << " impaye(s), dont " << bilan.nombrePartiels << " partiel(s), total "
+              << bilan.total << '\n';
+}
+
+// Export pour un tableur francais : BOM UTF-8 et separateur ';'.
+void exporter(const Donnees& donnees)
+{
+    const Mois mois{lireMois("Impayes a exporter")};
+    const auto ouvrir = [&donnees](const char* nom) {
+        std::ofstream fichier{chemin(donnees.dossier, nom), std::ios::binary};
+        fichier << "\xEF\xBB\xBF";
+        return fichier;
+    };
+
+    auto attributions{ouvrir("export_attributions.csv")};
+    attributions << "Matricule;Chambre;Rang;Annee;Mois\r\n";
+    for (const Attribution& a : donnees.service.attributions()) {
+        attributions << a.matricule() << ';' << a.numeroChambre() << ';' << a.rang() << ';'
+                     << a.entree().annee() << ';' << a.entree().mois() << "\r\n";
+    }
+
+    auto impayes{ouvrir("export_impayes.csv")};
+    impayes << "Matricule;Du;Paye;Reste\r\n";
+    for (const Loyer& loyer : donnees.echeancier.impayes(mois)) {
+        impayes << loyer.matricule() << ';' << loyer.montantDu().valeur() << ';'
+                << loyer.montantPaye().valeur() << ';' << loyer.impaye().valeur() << "\r\n";
+    }
+
+    attributions.flush();
+    impayes.flush();
+    if (!attributions || !impayes) {
+        throw std::runtime_error("Echec de l'export.");
+    }
+    std::cout << "Fichiers export_attributions.csv et export_impayes.csv ecrits.\n";
+}
+
+void afficherMenu()
+{
+    std::cout << "\n 1. Deposer une demande      6. Emettre un loyer\n"
+                 " 2. Voir le classement       7. Enregistrer un paiement\n"
+                 " 3. Attribuer les chambres   8. Voir les impayes d'un mois\n"
+                 " 4. Enregistrer une sortie   9. Exporter pour tableur\n"
+                 " 5. Voir l'occupation       10. Sauvegarder\n"
+                 " 0. Quitter\n";
+}
+
+int executer(const fs::path& dossier)
+{
+    std::cout << "Gestion des residences universitaires\n";
+    const Mois moisEntree{lireMois("Mois d'entree des nouvelles attributions")};
+    Donnees donnees{charger(dossier, moisEntree)};
+    bool modifie{false};
+
+    while (true) {
+        afficherMenu();
+        const long long choix{lireNombre("Choix", 0, 10)};
+        try {
+            switch (choix) {
+            case 0:
+                if (!modifie || lireOuiNon("Quitter sans sauvegarder")) {
+                    return 0;
+                }
+                break;
+            case 1: deposer(donnees); modifie = true; break;
+            case 2: afficherClassement(donnees); break;
+            case 3: attribuer(donnees); modifie = true; break;
+            case 4: {
+                const std::string matricule{lireMatricule()};
+                donnees.service.liberer(matricule);
+                std::cout << "Sortie enregistree.\n";
+                modifie = true;
+                break;
+            }
+            case 5: afficherOccupation(donnees); break;
+            case 6: emettreLoyer(donnees); modifie = true; break;
+            case 7: payerLoyer(donnees); modifie = true; break;
+            case 8: afficherImpayes(donnees); break;
+            case 9: exporter(donnees); break;
+            case 10:
+                sauvegarder(donnees);
+                std::cout << "Sauvegarde effectuee.\n";
+                modifie = false;
+                break;
+            default: break;
+            }
+        } catch (const std::invalid_argument& erreur) {
+            std::cout << "Refus : " << erreur.what() << '\n';
+        } catch (const std::underflow_error& erreur) {
+            std::cout << "Refus : " << erreur.what() << '\n';
+        }
+    }
+}
+
+} // namespace
+
+int main(int argc, char* argv[])
+{
+    const std::vector<std::string> arguments(argv + 1, argv + argc);
+    fs::path dossier{"donnees"};
+
+    if (arguments.size() == 1 && arguments[0] == "--aide") {
+        std::cout << "Usage : menu [--donnees DOSSIER] [--aide] [--version]\n";
+        return 0;
+    }
+    if (arguments.size() == 1 && arguments[0] == "--version") {
+        std::cout << "menu residences 1.0\n";
+        return 0;
+    }
+    if (arguments.size() == 2 && arguments[0] == "--donnees") {
+        dossier = arguments[1];
+    } else if (!arguments.empty()) {
+        std::cerr << "Arguments invalides. Voir --aide.\n";
+        return 1;
+    }
+
+    try {
+        return executer(dossier);
+    } catch (const FinEntree&) {
+        std::cerr << "\nFin de saisie : rien n'a ete enregistre depuis la derniere sauvegarde.\n";
+        return 2;
+    } catch (const std::exception& erreur) {
+        std::cerr << "Erreur : " << erreur.what() << '\n';
+        return 1;
+    }
+}
