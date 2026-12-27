@@ -142,3 +142,5 @@ add_executable(verification_statistique verification_statistique.cpp)
 target_link_libraries(verification_statistique PRIVATE statistique)
 target_compile_options(verification_statistique PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_statistique COMMAND verification_statistique)
+
+file(MAKE_DIRECTORY ${PROJECT_SOURCE_DIR}/donnees)

@@ -6,9 +6,11 @@ namespace {
 // Seul endroit qui connait le constructeur de Chambre : si celui-ci change, on corrige ici.
 Chambre chambreDeTest(int numero, TypeChambre type, int occupants)
 {
-    const int capacite{type == TypeChambre::Simple ? 1 : 2};
-    return Chambre{numero, type, capacite, occupants,
-                   occupants == 0 ? EtatChambre::Libre : EtatChambre::Occupee};
+    Chambre chambre{numero, type, EtatChambre::Libre};
+    for (int i{0}; i < occupants; ++i) {
+        chambre.ajouterOccupant("DEJA-" + std::to_string(numero) + "-" + std::to_string(i));
+    }
+    return chambre;
 }
 
 Residence residenceDeTest()

@@ -59,6 +59,9 @@ private:
     [[nodiscard]] std::vector<DemandeLogement> trierEnAttente() const;
     [[nodiscard]] std::optional<Emplacement> chercherPlace(TypeChambre type) const;
     [[nodiscard]] Chambre* chambreNumero(int numero);
+    // Numero de la chambre qui loge ce matricule. Les chambres font foi : elles connaissent aussi
+    // les occupants charges avant la creation du service.
+    [[nodiscard]] std::optional<int> chambreDe(const std::string& matricule) const;
 
     Residence residence_;
     std::unique_ptr<PolitiqueAttribution> politique_;

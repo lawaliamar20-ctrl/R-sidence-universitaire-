@@ -12,9 +12,11 @@ namespace {
 // Seul endroit qui connait le constructeur de Chambre : si celui-ci change, on corrige ici.
 Chambre chambreDeTest(int numero, TypeChambre type, int occupants)
 {
-    const int capacite{type == TypeChambre::Simple ? 1 : 2};
-    return Chambre{numero, type, capacite, occupants,
-                   occupants == 0 ? EtatChambre::Libre : EtatChambre::Occupee};
+    Chambre chambre{numero, type, EtatChambre::Libre};
+    for (int i{0}; i < occupants; ++i) {
+        chambre.ajouterOccupant("DEJA-" + std::to_string(numero) + "-" + std::to_string(i));
+    }
+    return chambre;
 }
 
 Residence residenceDe(const std::vector<Chambre>& chambres)
@@ -172,17 +174,40 @@ int main()
                  ServiceResidences service{residenceDe({}), nullptr, Mois{2027, 1}};
              }),
              "erreur : politique nulle refusee");
+    {
+        Batiment a{"A"};
+        a.ajouterChambre(chambreDeTest(101, TypeChambre::Simple, 0));
+        Batiment b{"B"};
+        b.ajouterChambre(chambreDeTest(101, TypeChambre::Simple, 0));
+        Residence residence{"R", "Niamey"};
+        verifier(residence.ajouterBatiment(a) && !residence.ajouterBatiment(b),
+                 "erreur : deux chambres de meme numero refusees par la residence");
+    }
+
+    // --- Occupants deja presents (residence rechargee depuis un fichier) ---
+    {
+        Chambre occupee{101, TypeChambre::Simple, EtatChambre::Libre};
+        occupee.ajouterOccupant("M001");
+        ServiceResidences service{serviceDe({occupee, chambreDeTest(102, TypeChambre::Simple, 0)})};
+        verifier(refuse([&] { service.deposerDemande(demande("M001", 1, TypeChambre::Simple)); }),
+                 "rechargement : un etudiant deja loge ne redepose pas");
+
+        bool sortie{true};
+        try {
+            service.liberer("M001");
+        } catch (const std::invalid_argument&) {
+            sortie = false;
+        }
+        verifier(sortie && occupants(service, 101) == 0, "rechargement : la sortie libere la chambre");
+    }
     verifier(refuse([] {
-                 Batiment a{"A"};
-                 a.ajouterChambre(chambreDeTest(101, TypeChambre::Simple, 0));
-                 Batiment b{"B"};
-                 b.ajouterChambre(chambreDeTest(101, TypeChambre::Simple, 0));
-                 Residence residence{"R", "Niamey"};
-                 residence.ajouterBatiment(a);
-                 residence.ajouterBatiment(b);
-                 ServiceResidences service{residence, std::make_unique<PolitiqueReference>(), Mois{2027, 1}};
+                 Chambre premiere{101, TypeChambre::Simple, EtatChambre::Libre};
+                 premiere.ajouterOccupant("M001");
+                 Chambre seconde{102, TypeChambre::Simple, EtatChambre::Libre};
+                 seconde.ajouterOccupant("M001");
+                 ServiceResidences service{serviceDe({premiere, seconde})};
              }),
-             "erreur : deux chambres de meme numero dans la residence refusees");
+             "erreur : un matricule dans deux chambres est refuse");
 
     return verification::bilan();
 }
