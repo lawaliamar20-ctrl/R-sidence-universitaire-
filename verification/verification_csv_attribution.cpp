@@ -41,7 +41,7 @@ private:
     std::string chemin_;
 };
 
-const std::string enTete{"matricule;numeroChambre;rang;annee;mois\n"};
+const std::string enTete{"prochainRang;4\nmatricule;numeroChambre;rang;annee;mois\n"};
 
 // Vrai si le chargement échoue avec une std::runtime_error contenant `fragment`.
 bool chargementRefuse(const FichierTemporaire& fichier, const std::string& fragment)
@@ -69,20 +69,21 @@ int main()
     // --- Aller-retour ---
     {
         const FichierTemporaire fichier{"attributions_aller_retour.csv"};
-        sauvegarderAttributions(fichier.chemin(), attendues);
-        verifier(chargerAttributions(fichier.chemin()) == attendues,
+        sauvegarderAttributions(fichier.chemin(), attendues, 4);
+        verifier(chargerAttributions(fichier.chemin()).attributions == attendues,
                  "aller-retour : les attributions relues sont identiques");
     }
     {
         const FichierTemporaire fichier{"attributions_vide.csv"};
-        sauvegarderAttributions(fichier.chemin(), {});
-        verifier(chargerAttributions(fichier.chemin()).empty(),
+        sauvegarderAttributions(fichier.chemin(), {}, 4);
+        verifier(chargerAttributions(fichier.chemin()).attributions.empty()
+                     && chargerAttributions(fichier.chemin()).prochainRang == 4,
                  "limite : aller-retour d'une liste vide");
     }
     {
         const FichierTemporaire fichier{"attributions_crlf.csv"};
-        fichier.ecrire("matricule;numeroChambre;rang;annee;mois\r\nM001;12;1;2027;1\r\n");
-        verifier(chargerAttributions(fichier.chemin()).size() == 1,
+        fichier.ecrire("prochainRang;2\r\nmatricule;numeroChambre;rang;annee;mois\r\nM001;12;1;2027;1\r\n");
+        verifier(chargerAttributions(fichier.chemin()).attributions.size() == 1,
                  "limite : fichier aux fins de ligne Windows (CRLF) accepte");
     }
 
@@ -99,7 +100,7 @@ int main()
     {
         const FichierTemporaire fichier{"attributions_champs.csv"};
         fichier.ecrire(enTete + "M001;12;1;2027;1\nM002;12;2;2027\n");
-        verifier(chargementRefuse(fichier, "ligne 3"), "erreur : nombre de champs incorrect, ligne 3 citee");
+        verifier(chargementRefuse(fichier, "ligne 4"), "erreur : nombre de champs incorrect, ligne 4 citee");
     }
     {
         const FichierTemporaire fichier{"attributions_nombre.csv"};
@@ -109,12 +110,12 @@ int main()
     {
         const FichierTemporaire fichier{"attributions_rang.csv"};
         fichier.ecrire(enTete + "M001;12;0;2027;1\n");
-        verifier(chargementRefuse(fichier, "ligne 2"), "erreur : invariant viole (rang 0), ligne citee");
+        verifier(chargementRefuse(fichier, "ligne 3"), "erreur : invariant viole (rang 0), ligne citee");
     }
     {
         const FichierTemporaire fichier{"attributions_mois.csv"};
         fichier.ecrire(enTete + "M001;12;1;2027;13\n");
-        verifier(chargementRefuse(fichier, "ligne 2"), "erreur : mois 13 refuse, ligne citee");
+        verifier(chargementRefuse(fichier, "ligne 3"), "erreur : mois 13 refuse, ligne citee");
     }
     {
         const FichierTemporaire fichier{"attributions_doublon_matricule.csv"};
@@ -131,23 +132,30 @@ int main()
     {
         const FichierTemporaire fichier{"attributions_partiel.csv"};
         fichier.ecrire(enTete + "M001;12;1;2027;1\nM002;12;2;2027;1\nM003;abc;3;2027;1\n");
-        verifier(chargementRefuse(fichier, "ligne 4"),
+        verifier(chargementRefuse(fichier, "ligne 5"),
                  "aucun import partiel : la 3e ligne fausse fait echouer tout le fichier");
+    }
+
+    // --- Prochain rang ---
+    {
+        const FichierTemporaire fichier{"attributions_prochain.csv"};
+        fichier.ecrire("prochainRang;1\nmatricule;numeroChambre;rang;annee;mois\nM001;12;1;2027;1\n");
+        verifier(chargementRefuse(fichier, "prochainRang"), "erreur : prochainRang trop petit refuse");
     }
 
     // --- Sauvegarde sure ---
     {
         const FichierTemporaire fichier{"attributions_sure.csv"};
-        sauvegarderAttributions(fichier.chemin(), attendues);
+        sauvegarderAttributions(fichier.chemin(), attendues, 4);
 
         bool refuse{false};
         try {
-            sauvegarderAttributions(fichier.chemin(), {Attribution{"M;99", 5, 1, Mois{2027, 1}}});
+            sauvegarderAttributions(fichier.chemin(), {Attribution{"M;99", 5, 1, Mois{2027, 1}}}, 4);
         } catch (const std::invalid_argument&) {
             refuse = true;
         }
         verifier(refuse, "erreur : matricule contenant ';' refuse a la sauvegarde");
-        verifier(chargerAttributions(fichier.chemin()) == attendues,
+        verifier(chargerAttributions(fichier.chemin()).attributions == attendues,
                  "sauvegarde sure : le fichier precedent reste intact apres un refus");
         verifier(!fs::exists(fichier.chemin() + ".tmp"), "aucun fichier temporaire laisse derriere");
     }

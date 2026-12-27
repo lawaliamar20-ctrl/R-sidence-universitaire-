@@ -46,6 +46,12 @@ public:
     // logé. Garantie forte : on vérifie tout avant de modifier la chambre.
     void liberer(const std::string& matricule);
 
+    // À appeler au démarrage, après le chargement des chambres. Lève std::invalid_argument si le
+    // service a déjà servi, ou si les attributions et les occupants des chambres se contredisent.
+    // Garantie forte.
+    void restaurer(std::vector<Attribution> attributions, int prochainRang);
+
+    [[nodiscard]] int prochainRang() const noexcept { return prochainRang_; }
     [[nodiscard]] const Residence& residence() const noexcept { return residence_; }
     [[nodiscard]] const std::vector<Attribution>& attributions() const noexcept { return attributions_; }
     [[nodiscard]] std::size_t nombreEnAttente() const noexcept { return enAttente_.size(); }

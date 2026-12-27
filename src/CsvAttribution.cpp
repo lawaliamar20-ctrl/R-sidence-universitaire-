@@ -12,6 +12,7 @@ namespace {
 
 constexpr std::string_view enTete{"matricule;numeroChambre;rang;annee;mois"};
 constexpr std::size_t nombreDeChamps{5};
+constexpr std::string_view prefixeRang{"prochainRang;"};
 
 std::vector<std::string> decouper(const std::string& ligne)
 {
@@ -61,8 +62,18 @@ Attribution lireLigne(const std::string& ligne)
 
 } // namespace
 
-void sauvegarderAttributions(const std::string& chemin, const std::vector<Attribution>& attributions)
+void sauvegarderAttributions(const std::string& chemin, const std::vector<Attribution>& attributions,
+                             int prochainRang)
 {
+    if (prochainRang < 1) {
+        throw std::invalid_argument("Le prochain rang doit etre au moins 1.");
+    }
+    for (const Attribution& attribution : attributions) {
+        if (attribution.rang() >= prochainRang) {
+            throw std::invalid_argument("Prochain rang incoherent avec les rangs attribues.");
+        }
+    }
+
     // Vérifier d'abord, écrire ensuite : on ne touche à rien si une donnée est inécrivable.
     for (const Attribution& attribution : attributions) {
         if (!estEcrivable(attribution.matricule())) {
@@ -77,7 +88,7 @@ void sauvegarderAttributions(const std::string& chemin, const std::vector<Attrib
         if (!fichier) {
             throw std::runtime_error("Impossible de creer le fichier : " + temporaire);
         }
-        fichier << enTete << '\n';
+        fichier << prefixeRang << prochainRang << '\n' << enTete << '\n';
         for (const Attribution& attribution : attributions) {
             fichier << attribution.matricule() << ';' << attribution.numeroChambre() << ';'
                     << attribution.rang() << ';' << attribution.entree().annee() << ';'
@@ -100,7 +111,7 @@ void sauvegarderAttributions(const std::string& chemin, const std::vector<Attrib
     }
 }
 
-std::vector<Attribution> chargerAttributions(const std::string& chemin)
+SauvegardeAttributions chargerAttributions(const std::string& chemin)
 {
     std::ifstream fichier{chemin};
     if (!fichier) {
@@ -113,20 +124,36 @@ std::vector<Attribution> chargerAttributions(const std::string& chemin)
     };
 
     std::string ligne;
-    if (!std::getline(fichier, ligne)) {
-        throw echec(1, "fichier vide, en-tete attendu");
+    const auto lireSuivante = [&fichier, &ligne]() {
+        if (!std::getline(fichier, ligne)) {
+            return false;
+        }
+        if (!ligne.empty() && ligne.back() == '\r') {
+            ligne.pop_back();
+        }
+        return true;
+    };
+
+    if (!lireSuivante() || !ligne.starts_with(prefixeRang)) {
+        throw echec(1, "prochainRang;N attendu");
     }
-    if (!ligne.empty() && ligne.back() == '\r') {
-        ligne.pop_back();
+    int prochainRang{0};
+    try {
+        prochainRang = lireNombre<int>(ligne.substr(prefixeRang.size()), "prochainRang");
+    } catch (const std::invalid_argument& erreur) {
+        throw echec(1, erreur.what());
     }
-    if (ligne != enTete) {
-        throw echec(1, "en-tete invalide, attendu : " + std::string{enTete});
+    if (prochainRang < 1) {
+        throw echec(1, "prochainRang doit etre au moins 1");
+    }
+    if (!lireSuivante() || ligne != enTete) {
+        throw echec(2, "en-tete invalide, attendu : " + std::string{enTete});
     }
 
     std::vector<Attribution> attributions;
     std::set<std::string> matricules;
     std::set<int> rangs;
-    std::size_t numeroLigne{1};
+    std::size_t numeroLigne{2};
 
     while (std::getline(fichier, ligne)) {
         ++numeroLigne;
@@ -145,11 +172,14 @@ std::vector<Attribution> chargerAttributions(const std::string& chemin)
             if (!rangs.insert(attribution.rang()).second) {
                 throw std::invalid_argument("rang en double : " + std::to_string(attribution.rang()));
             }
+            if (attribution.rang() >= prochainRang) {
+                throw std::invalid_argument("rang superieur ou egal a prochainRang");
+            }
             attributions.push_back(std::move(attribution));
         } catch (const std::invalid_argument& erreur) {
             throw echec(numeroLigne, erreur.what());
         }
     }
 
-    return attributions;
+    return SauvegardeAttributions{prochainRang, std::move(attributions)};
 }
