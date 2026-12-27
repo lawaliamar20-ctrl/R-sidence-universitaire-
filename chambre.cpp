@@ -1,20 +1,31 @@
 #include "chambre.hpp"
-#include <algorithm>
 #include <stdexcept>
 
-Chambre::Chambre(int pNumero, TypeChambre pType, EtatChambre pEtat)
+Chambre::Chambre(int pNumero, TypeChambre pType,
+                 int pCapacite, int pNombreOccupants,
+                 EtatChambre pEtat)
     : numero(pNumero),
       type(pType),
-      capacite(pType == TypeChambre::Simple ? 1 : 2),
+      capacite(pCapacite),
+      nombreOccupants(pNombreOccupants),
       etat(pEtat)
 {
     if (numero <= 0)
-        throw std::invalid_argument("Numero de chambre invalide");
+        throw std::invalid_argument("Numero invalide");
 
-    if (etat == EtatChambre::Occupee)
-        throw std::invalid_argument(
-            "Une nouvelle chambre ne peut pas etre occupee sans matricule"
-        );
+    if (capacite != (type == TypeChambre::Simple ? 1 : 2))
+        throw std::invalid_argument("Capacite incompatible avec le type");
+
+    if (nombreOccupants < 0 || nombreOccupants > capacite)
+        throw std::invalid_argument("Nombre d'occupants invalide");
+
+    if (etat == EtatChambre::Maintenance && nombreOccupants != 0)
+        throw std::invalid_argument("Chambre en maintenance avec occupants");
+
+    if (etat != EtatChambre::Maintenance)
+        this->etat = nombreOccupants == 0
+            ? EtatChambre::Libre
+            : EtatChambre::Occupee;
 }
 
 int Chambre::getNumero() const
@@ -34,12 +45,7 @@ int Chambre::getCapacite() const
 
 int Chambre::getNombreOccupants() const
 {
-    return static_cast<int>(occupants.size());
-}
-
-const std::vector<std::string>& Chambre::getOccupants() const
-{
-    return occupants;
+    return nombreOccupants;
 }
 
 EtatChambre Chambre::getEtat() const
@@ -51,23 +57,21 @@ void Chambre::setEtat(EtatChambre nouvelEtat)
 {
     if (nouvelEtat == EtatChambre::Maintenance)
     {
-        if (!occupants.empty())
-            throw std::logic_error(
-                "Impossible de mettre une chambre occupee en maintenance"
-            );
+        if (nombreOccupants != 0)
+            throw std::logic_error("Chambre occupee");
 
         etat = EtatChambre::Maintenance;
         return;
     }
 
-    etat = occupants.empty()
+    etat = nombreOccupants == 0
         ? EtatChambre::Libre
         : EtatChambre::Occupee;
 }
 
 bool Chambre::estPleine() const
 {
-    return getNombreOccupants() >= capacite;
+    return nombreOccupants >= capacite;
 }
 
 bool Chambre::estDisponible() const
@@ -75,35 +79,25 @@ bool Chambre::estDisponible() const
     return etat != EtatChambre::Maintenance && !estPleine();
 }
 
-bool Chambre::ajouterOccupant(const std::string& matricule)
+bool Chambre::ajouterOccupant()
 {
-    if (matricule.empty() || !estDisponible())
+    if (!estDisponible())
         return false;
 
-    if (std::find(occupants.begin(), occupants.end(), matricule)
-        != occupants.end())
-        return false;
-
-    occupants.push_back(matricule);
+    ++nombreOccupants;
     etat = EtatChambre::Occupee;
 
     return true;
 }
 
-bool Chambre::retirerOccupant(const std::string& matricule)
+bool Chambre::retirerOccupant()
 {
-    auto it = std::find(
-        occupants.begin(),
-        occupants.end(),
-        matricule
-    );
-
-    if (it == occupants.end())
+    if (nombreOccupants == 0)
         return false;
 
-    occupants.erase(it);
+    --nombreOccupants;
 
-    if (occupants.empty())
+    if (nombreOccupants == 0)
         etat = EtatChambre::Libre;
 
     return true;

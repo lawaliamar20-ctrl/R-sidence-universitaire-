@@ -1,7 +1,10 @@
 #pragma once
-#include <string>
-#include <vector>
-#include "TypeChambre.hpp"
+
+enum class TypeChambre
+{
+    Simple,
+    Double
+};
 
 enum class EtatChambre
 {
@@ -16,18 +19,18 @@ private:
     int numero;
     TypeChambre type;
     int capacite;
-    std::vector<std::string> occupants;
+    int nombreOccupants;
     EtatChambre etat;
 
 public:
     Chambre(int numero, TypeChambre type,
+            int capacite, int nombreOccupants,
             EtatChambre etat);
 
     int getNumero() const;
     TypeChambre getType() const;
     int getCapacite() const;
     int getNombreOccupants() const;
-    const std::vector<std::string>& getOccupants() const;
     EtatChambre getEtat() const;
 
     void setEtat(EtatChambre nouvelEtat);
@@ -35,6 +38,6 @@ public:
     bool estPleine() const;
     bool estDisponible() const;
 
-    bool ajouterOccupant(const std::string& matricule);
-    bool retirerOccupant(const std::string& matricule);
+    bool ajouterOccupant();
+    bool retirerOccupant();
 };
