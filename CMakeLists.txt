@@ -47,3 +47,18 @@ target_compile_options(verification_persistance PRIVATE
     -Wall
     -Wextra
 )
+
+# --- Avertissements stricts et vérifications ---
+include(cmake/Avertissements.cmake)
+target_compile_options(residences PRIVATE ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+enable_testing()
+add_test(NAME verification_persistance COMMAND verification_persistance)
+add_subdirectory(verification)
+
+# Liaison statique des bibliotheques MinGW sous Windows
+if(MINGW)
+    foreach(cible residences verification_persistance)
+        target_link_options(${cible} PRIVATE -static-libgcc -static-libstdc++)
+    endforeach()
+endif()
