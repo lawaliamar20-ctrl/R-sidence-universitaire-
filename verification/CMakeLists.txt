@@ -32,10 +32,16 @@ add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/DemandeLogement.cpp
     ${PROJECT_SOURCE_DIR}/src/SituationSociale.cpp
     ${PROJECT_SOURCE_DIR}/src/Attribution.cpp
+    ${PROJECT_SOURCE_DIR}/src/CsvAttribution.cpp
     ${PROJECT_SOURCE_DIR}/src/Mois.cpp
 )
 target_include_directories(attribution PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_options(attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+add_executable(verification_csv_attribution verification_csv_attribution.cpp)
+target_link_libraries(verification_csv_attribution PRIVATE attribution)
+target_compile_options(verification_csv_attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_csv_attribution COMMAND verification_csv_attribution)
 
 add_executable(verification_politiques verification_politiques.cpp)
 target_link_libraries(verification_politiques PRIVATE attribution)
