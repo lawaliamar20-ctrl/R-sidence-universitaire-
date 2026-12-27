@@ -209,5 +209,40 @@ int main()
              }),
              "erreur : un matricule dans deux chambres est refuse");
 
+    // --- Redemarrage : sauvegarder, recreer le service, restaurer ---
+    {
+        ServiceResidences avant{serviceDe({chambreDeTest(101, TypeChambre::Simple, 0),
+                                           chambreDeTest(102, TypeChambre::Simple, 0)})};
+        avant.deposerDemande(demande("M001", 1, TypeChambre::Simple, SituationSociale::Precaire, 150));
+        avant.deposerDemande(demande("M002", 2, TypeChambre::Simple));
+        (void)avant.attribuer();
+        avant.liberer("M002"); // le dernier rang (2) sort avant la sauvegarde
+
+        ServiceResidences apres{avant.residence(), std::make_unique<PolitiqueReference>(), Mois{2027, 2}};
+        apres.restaurer(avant.attributions(), avant.prochainRang());
+        verifier(apres.attributions() == avant.attributions(), "redemarrage : attributions retrouvees");
+        apres.deposerDemande(demande("M003", 3, TypeChambre::Simple));
+        const auto nouvelles{apres.attribuer()};
+        verifier(nouvelles.size() == 1 && nouvelles[0].rang() == 3,
+                 "redemarrage : le rang d'un etudiant sorti n'est pas redonne");
+    }
+    {
+        Chambre occupee{101, TypeChambre::Simple, EtatChambre::Libre};
+        occupee.ajouterOccupant("M001");
+        ServiceResidences service{serviceDe({occupee})};
+        const Attribution juste{"M001", 101, 1, Mois{2027, 1}};
+        verifier(refuse([&] { service.restaurer({}, 2); }),
+                 "restauration : occupant sans attribution refuse");
+        verifier(refuse([&] { service.restaurer({Attribution{"M001", 999, 1, Mois{2027, 1}}}, 2); }),
+                 "restauration : mauvaise chambre refusee");
+        verifier(refuse([&] { service.restaurer({juste, Attribution{"M009", 101, 2, Mois{2027, 1}}}, 3); }),
+                 "restauration : attribution sans occupant refusee");
+        verifier(refuse([&] { service.restaurer({juste}, 1); }), "restauration : prochain rang trop petit refuse");
+        verifier(service.attributions().empty() && service.prochainRang() == 1,
+                 "restauration refusee : service inchange");
+        service.restaurer({juste}, 2);
+        verifier(refuse([&] { service.restaurer({juste}, 2); }), "restauration : une seule fois");
+    }
+
     return verification::bilan();
 }

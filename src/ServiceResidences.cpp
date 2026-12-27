@@ -155,6 +155,46 @@ std::vector<Attribution> ServiceResidences::attribuer()
     return nouvelles;
 }
 
+void ServiceResidences::restaurer(std::vector<Attribution> attributions, int prochainRang)
+{
+    if (!attributions_.empty() || !enAttente_.empty() || prochainRang_ != 1) {
+        throw std::invalid_argument("Restauration refusee : le service a deja servi.");
+    }
+    if (prochainRang < 1) {
+        throw std::invalid_argument("Restauration refusee : prochain rang invalide.");
+    }
+
+    std::set<std::string> matricules;
+    std::set<int> rangs;
+    for (const Attribution& a : attributions) {
+        if (!matricules.insert(a.matricule()).second || !rangs.insert(a.rang()).second
+            || a.rang() >= prochainRang) {
+            throw std::invalid_argument("Restauration refusee : matricule ou rang incoherent : "
+                                        + a.matricule());
+        }
+        if (chambreDe(a.matricule()) != a.numeroChambre()) {
+            throw std::invalid_argument("Restauration refusee : " + a.matricule()
+                                        + " n'est pas dans la chambre indiquee.");
+        }
+    }
+
+    // Dans l'autre sens : chaque occupant doit avoir sa ligne.
+    for (const Batiment& batiment : residence_.getBatiments()) {
+        for (const Chambre& chambre : batiment.getChambres()) {
+            for (const std::string& matricule : chambre.getOccupants()) {
+                if (!matricules.contains(matricule)) {
+                    throw std::invalid_argument("Restauration refusee : " + matricule
+                                                + " loge sans attribution.");
+                }
+            }
+        }
+    }
+
+    // Tout est verifie : les deux affectations ne peuvent pas lever.
+    attributions_ = std::move(attributions);
+    prochainRang_ = prochainRang;
+}
+
 void ServiceResidences::liberer(const std::string& matricule)
 {
     // Copie : l'argument peut designer une chaine que les effacements ci-dessous detruisent.
