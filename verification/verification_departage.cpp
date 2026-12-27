@@ -13,7 +13,7 @@ namespace {
 
 DemandeLogement demande(const std::string& matricule, int km, SituationSociale situation, int moyenne, int depot)
 {
-    return DemandeLogement{matricule, km, situation, moyenne, depot};
+    return DemandeLogement{matricule, km, situation, moyenne, depot, TypeChambre::Simple, false, false};
 }
 
 std::vector<std::string> ordre(std::vector<DemandeLogement> demandes, const PolitiqueReference& politique)
