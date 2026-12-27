@@ -7,6 +7,22 @@ target_include_directories(verification_score PRIVATE ${PROJECT_SOURCE_DIR}/incl
 target_compile_options(verification_score PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_score COMMAND verification_score)
 
+# Service d'attribution (Membre 3) : orchestre la résidence du Membre 1 et les règles ci-dessous.
+add_library(service STATIC
+    ${PROJECT_SOURCE_DIR}/src/ServiceResidences.cpp
+    ${PROJECT_SOURCE_DIR}/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/residence.cpp
+)
+target_include_directories(service PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
+target_link_libraries(service PUBLIC attribution)
+target_compile_options(service PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+add_executable(verification_service verification_service.cpp)
+target_link_libraries(verification_service PRIVATE service)
+target_compile_options(verification_service PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_service COMMAND verification_service)
+
 # Bibliothèque des règles d'attribution (Membre 3), réutilisée par les vérifications.
 add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/Score.cpp
@@ -15,6 +31,8 @@ add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/Departage.cpp
     ${PROJECT_SOURCE_DIR}/src/DemandeLogement.cpp
     ${PROJECT_SOURCE_DIR}/src/SituationSociale.cpp
+    ${PROJECT_SOURCE_DIR}/src/Attribution.cpp
+    ${PROJECT_SOURCE_DIR}/src/Mois.cpp
 )
 target_include_directories(attribution PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_options(attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
@@ -101,3 +119,26 @@ add_test(
 set_tests_properties(verification_csv PROPERTIES
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
 )
+add_executable(verification_attribution verification_attribution.cpp)
+target_link_libraries(verification_attribution PRIVATE attribution)
+target_compile_options(verification_attribution PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_attribution COMMAND verification_attribution)
+
+# Statistiques (Membre 3) : s'appuie sur la résidence du Membre 1 et l'échéancier du Membre 2.
+add_library(statistique STATIC
+    ${PROJECT_SOURCE_DIR}/src/Statistique.cpp
+    ${PROJECT_SOURCE_DIR}/src/Echeancier.cpp
+    ${PROJECT_SOURCE_DIR}/src/Loyer.cpp
+    ${PROJECT_SOURCE_DIR}/src/Montant.cpp
+    ${PROJECT_SOURCE_DIR}/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/residence.cpp
+)
+target_include_directories(statistique PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
+target_link_libraries(statistique PUBLIC attribution)
+target_compile_options(statistique PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+add_executable(verification_statistique verification_statistique.cpp)
+target_link_libraries(verification_statistique PRIVATE statistique)
+target_compile_options(verification_statistique PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_statistique COMMAND verification_statistique)

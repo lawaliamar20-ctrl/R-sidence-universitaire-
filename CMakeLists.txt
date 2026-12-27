@@ -16,13 +16,10 @@ add_executable(residences
     src/Echeancier.cpp
     src/EtatDesLieux.cpp
     src/CsvLogement.cpp
-    
-    # Module : Residences, Batiments, Chambres
     chambre.cpp
     batiment.cpp
     residence.cpp
 )
-
 
 target_include_directories(residences PRIVATE include)
 
@@ -31,31 +28,37 @@ target_compile_options(residences PRIVATE
     -Wextra
 )
 
+add_executable(verification_persistance
+    verification/verification_persistance.cpp
+    src/DemandeLogement.cpp
+    src/SituationSociale.cpp
+    src/Mois.cpp
+    src/Montant.cpp
+    src/Loyer.cpp
+    src/CsvLogement.cpp
+)
+
+target_include_directories(verification_persistance PRIVATE
+    include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_compile_options(verification_persistance PRIVATE
+    -Wall
+    -Wextra
+)
 
 # --- Avertissements stricts et vérifications ---
 include(cmake/Avertissements.cmake)
 target_compile_options(residences PRIVATE ${OPTIONS_AVERTISSEMENTS_STRICTES})
 
 enable_testing()
+add_test(NAME verification_persistance COMMAND verification_persistance)
 add_subdirectory(verification)
+
 # Liaison statique des bibliotheques MinGW sous Windows
 if(MINGW)
-    target_link_options(residences PRIVATE
-        -static-libgcc
-        -static-libstdc++
-    )
-
-    foreach(test_target
-        verification_score
-        verification_politiques
-        verification_reference
-        verification_departage
-    )
-        if(TARGET ${test_target})
-            target_link_options(${test_target} PRIVATE
-                -static-libgcc
-                -static-libstdc++
-            )
-        endif()
+    foreach(cible residences verification_persistance)
+        target_link_options(${cible} PRIVATE -static-libgcc -static-libstdc++)
     endforeach()
 endif()
