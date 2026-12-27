@@ -7,6 +7,22 @@ target_include_directories(verification_score PRIVATE ${PROJECT_SOURCE_DIR}/incl
 target_compile_options(verification_score PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
 add_test(NAME verification_score COMMAND verification_score)
 
+# Service d'attribution (Membre 3) : orchestre la résidence du Membre 1 et les règles ci-dessous.
+add_library(service STATIC
+    ${PROJECT_SOURCE_DIR}/src/ServiceResidences.cpp
+    ${PROJECT_SOURCE_DIR}/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/residence.cpp
+)
+target_include_directories(service PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
+target_link_libraries(service PUBLIC attribution)
+target_compile_options(service PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+
+add_executable(verification_service verification_service.cpp)
+target_link_libraries(verification_service PRIVATE service)
+target_compile_options(verification_service PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_service COMMAND verification_service)
+
 # Bibliothèque des règles d'attribution (Membre 3), réutilisée par les vérifications.
 add_library(attribution STATIC
     ${PROJECT_SOURCE_DIR}/src/Score.cpp
