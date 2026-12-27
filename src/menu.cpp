@@ -67,26 +67,44 @@ bool lireOuiNon(const std::string& invite)
 {
     while (true) {
         const std::string texte{lireLigne(invite + " (o/n)")};
-        if (texte == "o" || texte == "n") {
-            return texte == "o";
+        if (texte == "o" || texte == "O") {
+            return true;
+        }
+        if (texte == "n" || texte == "N") {
+            return false;
         }
         std::cout << "Repondre o ou n.\n";
     }
 }
 
-// Lettres, chiffres, '-' et '_' : aucun caractere ne peut casser les fichiers CSV.
+// Format : faculte (3 lettres), annee d'inscription (3 chiffres, 2025 -> 025), ordre d'arrivee
+// (001 a 999). Exemple : INF025019. Rendu en majuscules.
 std::string lireMatricule()
 {
     while (true) {
-        const std::string texte{lireLigne("Matricule")};
-        const bool valide{!texte.empty() && std::ranges::all_of(texte, [](unsigned char c) {
-            return std::isalnum(c) != 0 || c == '-' || c == '_';
-        })};
+        std::string texte{lireLigne("Matricule (ex. INF025019)")};
+        const bool valide{texte.size() == 9
+                          && std::ranges::all_of(texte.substr(0, 3), [](unsigned char c) { return std::isalpha(c) != 0; })
+                          && std::ranges::all_of(texte.substr(3), [](unsigned char c) { return std::isdigit(c) != 0; })
+                          && texte[3] == '0' && texte.substr(6) != "000"};
         if (valide) {
+            std::ranges::transform(texte, texte.begin(), [](unsigned char c) {
+                return static_cast<char>(std::toupper(c));
+            });
             return texte;
         }
-        std::cout << "Matricule invalide (lettres, chiffres, - ou _).\n";
+        std::cout << "Matricule invalide : 3 lettres, 3 chiffres d'annee, 3 chiffres d'ordre.\n";
     }
+}
+
+// La situation sociale se deduit de faits verifiables sur le dossier de l'etudiant.
+SituationSociale deduireSituation(bool boursier)
+{
+    if (boursier) {
+        return SituationSociale::Precaire;
+    }
+    return lireOuiNon("Difficultes sociales, justificatif verifie") ? SituationSociale::Modeste
+                                                                        : SituationSociale::Aucune;
 }
 
 Mois lireMois(const std::string& invite)
@@ -181,13 +199,12 @@ void deposer(Donnees& donnees)
 {
     const std::string matricule{lireMatricule()};
     const int km{static_cast<int>(lireNombre("Distance du domicile (km)", 0, 5000))};
-    const auto situation{static_cast<SituationSociale>(
-        lireNombre("Situation (0 aucune, 1 modeste, 2 precaire)", 0, 2))};
+    const bool boursier{lireOuiNon("Boursier, attestation verifiee")};
+    const SituationSociale situation{deduireSituation(boursier)};
     const int moyenne{static_cast<int>(lireNombre("Moyenne (0 a 20)", 0, 20))};
     const auto type{lireNombre("Chambre (1 simple, 2 double)", 1, 2) == 1 ? TypeChambre::Simple
                                                                         : TypeChambre::Double};
-    const bool boursier{lireOuiNon("Boursier")};
-    const bool horsRegion{lireOuiNon("Domicile hors de la region")};
+    const bool horsRegion{lireOuiNon("Domicile hors de la region de Niamey")};
 
     int depot{1};
     for (const DemandeLogement& d : donnees.demandes) {

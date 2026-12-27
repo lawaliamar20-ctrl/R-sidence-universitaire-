@@ -76,5 +76,9 @@ int main()
 
     verifier(politique.nom() == "Reference", "nom() de PolitiqueReference");
 
+    const DemandeLogement declare{"ETU002", 1, SituationSociale::Aucune, 0, 2,
+                                  TypeChambre::Simple, false, true};
+    verifier(politique.score(declare) == Score{30}, "domicile declare hors region -> 30");
+
     return verification::bilan();
 }

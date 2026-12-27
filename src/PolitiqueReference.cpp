@@ -68,7 +68,7 @@ int PolitiqueReference::calculerScore(const DemandeLogement& demande) const
     }
 
     int distance{0};
-    if (demande.distanceKm() > bareme_.seuilHorsRegionKm) {
+    if (demande.domicileHorsRegion() || demande.distanceKm() > bareme_.seuilHorsRegionKm) {
         distance = bareme_.pointsHorsRegion;
     } else if (demande.distanceKm() > bareme_.seuilDistanceKm) {
         distance = bareme_.pointsDistanceMoyenne;

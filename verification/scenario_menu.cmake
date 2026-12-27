@@ -18,11 +18,11 @@ function(lancer saisies code_attendu attendu)
 endfunction()
 
 # Depot, attribution, loyer, paiement partiel, sauvegarde.
-lancer("2027\n1\n1\nM001\n150\n2\n14\n1\no\no\n3\n6\nM001\n2027\n1\n10000\n7\nM001\n2027\n1\n4000\n10\n0\n"
-       0 "M001 -> chambre 102 (rang 1)")
+lancer("2027\n1\n1\n-\ninf025019\n150\nO\n14\n1\no\n3\n6\nINF025019\n2027\n1\n10000\n7\nINF025019\n2027\n1\n4000\n10\n0\n"
+       0 "INF025019 -> chambre 102 (rang 1)")
 # Redemarrage : l'attribution et le loyer sont retrouves ; une saisie fausse est redemandee.
-lancer("2027\n2\nabc\n8\n2027\n1\n9\n2027\n1\n0\n" 0 "M001 : reste 6000")
-lancer("2027\n2\n1\nM001\n1\n0\n10\n1\nn\nn\n0\no\n" 0 "est deja en attente ou loge")
+lancer("2027\n2\nabc\n8\n2027\n1\n9\n2027\n1\n0\n" 0 "INF025019 : reste 6000")
+lancer("2027\n2\n1\nINF025019\n1\nn\nn\n10\n1\nn\n0\no\n" 0 "est deja en attente ou loge")
 # Fin de saisie et fichier corrompu.
 lancer("2027\n" 2 "Fin de saisie")
 file(WRITE ${TRAVAIL}/chambres.csv "n'importe quoi\n")
