@@ -28,47 +28,43 @@ ServiceResidences::ServiceResidences(Residence residence,
     }
 }
 
-void ServiceResidences::deposerDemande(const DemandeLogement& demande, TypeChambre typeDemande)
+void ServiceResidences::deposerDemande(const DemandeLogement& demande)
 {
     const std::string& matricule{demande.matricule()};
 
     const bool dejaLoge{std::ranges::any_of(attributions_, [&matricule](const Attribution& a) {
         return a.matricule() == matricule;
     })};
-    const bool dejaEnAttente{std::ranges::any_of(enAttente_, [&matricule](const EnAttente& e) {
-        return e.demande.matricule() == matricule;
+    const bool dejaEnAttente{std::ranges::any_of(enAttente_, [&matricule](const DemandeLogement& d) {
+        return d.matricule() == matricule;
     })};
     if (dejaLoge || dejaEnAttente) {
         throw std::invalid_argument("Demande refusee : " + matricule + " est deja en attente ou loge.");
     }
 
     const int depot{demande.numeroDepot()};
-    if (std::ranges::any_of(enAttente_, [depot](const EnAttente& e) {
-            return e.demande.numeroDepot() == depot;
+    if (std::ranges::any_of(enAttente_, [depot](const DemandeLogement& d) {
+            return d.numeroDepot() == depot;
         })) {
         throw std::invalid_argument("Demande refusee : numero de depot deja utilise : "
                                     + std::to_string(depot));
     }
 
-    enAttente_.push_back(EnAttente{demande, typeDemande});
+    enAttente_.push_back(demande);
 }
 
-std::vector<ServiceResidences::EnAttente> ServiceResidences::trierEnAttente() const
+std::vector<DemandeLogement> ServiceResidences::trierEnAttente() const
 {
-    std::vector<EnAttente> triees{enAttente_};
-    std::ranges::sort(triees, [this](const EnAttente& a, const EnAttente& b) {
-        return passeAvant(a.demande, b.demande, *politique_);
+    std::vector<DemandeLogement> triees{enAttente_};
+    std::ranges::sort(triees, [this](const DemandeLogement& a, const DemandeLogement& b) {
+        return passeAvant(a, b, *politique_);
     });
     return triees;
 }
 
 std::vector<DemandeLogement> ServiceResidences::classement() const
 {
-    std::vector<DemandeLogement> resultat;
-    for (const EnAttente& element : trierEnAttente()) {
-        resultat.push_back(element.demande);
-    }
-    return resultat;
+    return trierEnAttente();
 }
 
 std::optional<ServiceResidences::Emplacement> ServiceResidences::chercherPlace(TypeChambre type) const
@@ -109,8 +105,8 @@ std::vector<Attribution> ServiceResidences::attribuer()
 {
     std::vector<Attribution> nouvelles;
 
-    for (const EnAttente& element : trierEnAttente()) {
-        const auto place{chercherPlace(element.type)};
+    for (const DemandeLogement& demande : trierEnAttente()) {
+        const auto place{chercherPlace(demande.typeChambre())};
         if (!place) {
             continue; // pas de place pour cette demande : elle reste en attente
         }
@@ -123,7 +119,7 @@ std::vector<Attribution> ServiceResidences::attribuer()
         // Tout ce qui peut lever (allocations, copies) est fait avant la première modification.
         attributions_.reserve(attributions_.size() + 1);
         nouvelles.reserve(nouvelles.size() + 1);
-        const std::string matricule{element.demande.matricule()};
+        const std::string matricule{demande.matricule()};
         Attribution attribution{matricule, place->numero, prochainRang_, moisEntree_};
         Attribution copie{attribution};
 
@@ -134,8 +130,8 @@ std::vector<Attribution> ServiceResidences::attribuer()
         nouvelles.push_back(std::move(copie));
         ++prochainRang_;
 
-        std::erase_if(enAttente_, [&matricule](const EnAttente& e) {
-            return e.demande.matricule() == matricule;
+        std::erase_if(enAttente_, [&matricule](const DemandeLogement& d) {
+            return d.matricule() == matricule;
         });
     }
 

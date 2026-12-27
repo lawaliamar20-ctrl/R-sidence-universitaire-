@@ -23,9 +23,6 @@
 // Règle des chambres doubles (enseignant) : une place à la fois ; on complète d'abord une double à
 // moitié occupée, sinon on prend une chambre libre du type demandé, sinon la demande reste en
 // attente. Les chambres en maintenance ne sont jamais utilisées.
-//
-// [Provisoire : le type de chambre demandé est passé à deposerDemande ; il rejoindra
-//  DemandeLogement quand la branche du Membre 2 sera fusionnée.]
 class ServiceResidences
 {
 public:
@@ -35,7 +32,7 @@ public:
 
     // Lève std::invalid_argument si le matricule est déjà en attente ou déjà logé, ou si le
     // numéro de dépôt est déjà utilisé par une demande en attente. Garantie forte.
-    void deposerDemande(const DemandeLogement& demande, TypeChambre typeDemande);
+    void deposerDemande(const DemandeLogement& demande);
 
     // Demandes en attente, la meilleure d'abord (score, puis départage).
     [[nodiscard]] std::vector<DemandeLogement> classement() const;
@@ -54,23 +51,19 @@ public:
     [[nodiscard]] std::size_t nombreEnAttente() const noexcept { return enAttente_.size(); }
 
 private:
-    struct EnAttente {
-        DemandeLogement demande;
-        TypeChambre type;
-    };
     struct Emplacement {
         std::string batiment;
         int numero;
     };
 
-    [[nodiscard]] std::vector<EnAttente> trierEnAttente() const;
+    [[nodiscard]] std::vector<DemandeLogement> trierEnAttente() const;
     [[nodiscard]] std::optional<Emplacement> chercherPlace(TypeChambre type) const;
     [[nodiscard]] Chambre* chambreNumero(int numero);
 
     Residence residence_;
     std::unique_ptr<PolitiqueAttribution> politique_;
     Mois moisEntree_;
-    std::vector<EnAttente> enAttente_;
+    std::vector<DemandeLogement> enAttente_;
     std::vector<Attribution> attributions_;
     int prochainRang_{1};
 };
