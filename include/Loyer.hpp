@@ -4,7 +4,15 @@
 #include "Mois.hpp"
 
 #include <string>
-
+/**
+ * Rôle :
+ * Représenter le loyer d'un étudiant pour un mois donné,
+ * suivre les paiements effectués et calculer le reste à payer.
+ *
+ * Invariant :
+ * Le matricule est non vide, le montant payé ne dépasse jamais
+ * le montant dû et les montants sont non négatifs.
+ */
 class Loyer
 {
 private:

@@ -2,7 +2,16 @@
 
 #include <compare>
 #include <iosfwd>
-
+/**
+ * Rôle :
+ * Représenter un montant monétaire en FCFA et permettre
+ * les opérations arithmétiques ainsi que les comparaisons.
+ *
+ * Invariant :
+ * Le montant est toujours non négatif.
+ * Les additions ne provoquent pas de dépassement et
+ * les soustractions ne produisent pas de résultat négatif.
+ */
 class Montant
 {
 private:

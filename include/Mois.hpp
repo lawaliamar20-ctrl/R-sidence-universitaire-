@@ -2,7 +2,15 @@
 
 #include <compare>
 #include <iosfwd>
-
+/**
+ * Rôle :
+ * Représenter un mois et une année valides afin de gérer
+ * les échéances et les périodes de paiement.
+ *
+ * Invariant :
+ * L'année est supérieure ou égale à 1 et le mois est compris
+ * entre 1 et 12.
+ */
 class Mois {
 private:
     int annee_;
