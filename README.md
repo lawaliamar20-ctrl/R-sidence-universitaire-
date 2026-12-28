@@ -5,6 +5,7 @@ Application de gestion des résidences universitaires en C++ moderne. Projet int
 
 ```bash
 cmake -S . -B build -G Ninja && cmake --build build
-mkdir -p donnees && cp -n exemple/chambres.csv donnees/
 ./build/menu            # options : --donnees DOSSIER, --aide, --version
 ```
+
+Au premier lancement depuis la racine du projet, le menu copie `exemple/chambres.csv` dans `donnees/`.
