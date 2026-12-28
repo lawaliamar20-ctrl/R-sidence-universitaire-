@@ -56,9 +56,39 @@ enable_testing()
 add_test(NAME verification_persistance COMMAND verification_persistance)
 add_subdirectory(verification)
 
+add_executable(menu
+    src/menu.cpp
+    src/ServiceResidences.cpp
+    src/Statistique.cpp
+    src/CsvAttribution.cpp
+    src/CsvLogement.cpp
+    src/csv.cpp
+    src/Echeancier.cpp
+    src/Loyer.cpp
+    src/Montant.cpp
+    src/Mois.cpp
+    src/Score.cpp
+    src/PolitiqueAttribution.cpp
+    src/PolitiqueReference.cpp
+    src/Departage.cpp
+    src/DemandeLogement.cpp
+    src/SituationSociale.cpp
+    src/Attribution.cpp
+    chambre.cpp
+    batiment.cpp
+    residence.cpp
+)
+target_include_directories(menu PRIVATE include ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(menu PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_menu COMMAND ${CMAKE_COMMAND}
+    -DMENU=$<TARGET_FILE:menu>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}
+    -DTRAVAIL=${CMAKE_CURRENT_BINARY_DIR}/scenario_menu
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/verification/scenario_menu.cmake)
+
 # Liaison statique des bibliotheques MinGW sous Windows
 if(MINGW)
-    foreach(cible residences verification_persistance)
+    foreach(cible residences verification_persistance menu)
         target_link_options(${cible} PRIVATE -static-libgcc -static-libstdc++)
     endforeach()
 endif()

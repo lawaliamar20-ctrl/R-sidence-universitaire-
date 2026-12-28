@@ -115,9 +115,12 @@ namespace csv
 
             std::getline(ss, occupantsTexte);
 
-            // Le batiment doit exister
-            if (copie.rechercherBatiment(nomBatiment) == nullptr)
+            // Le batiment est cree a sa premiere chambre
+            if (nomBatiment.empty())
                 return false;
+
+            if (copie.rechercherBatiment(nomBatiment) == nullptr)
+                copie.ajouterBatiment(Batiment(nomBatiment));
 
             int numero = std::stoi(numeroTexte);
 

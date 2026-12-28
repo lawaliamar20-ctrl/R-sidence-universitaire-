@@ -67,3 +67,6 @@ vcpkg_installed/
 Testing/
 .cache/
 *.csv
+
+# Jeu de donnees d'exemple (suivi par Git)
+!exemple/*.csv

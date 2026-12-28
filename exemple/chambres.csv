@@ -1,0 +1,6 @@
+batiment;numero;type;etat;occupants
+A;101;Double;Libre;
+A;102;Simple;Libre;
+A;103;Simple;Maintenance;
+B;201;Double;Libre;
+B;202;Simple;Libre;
