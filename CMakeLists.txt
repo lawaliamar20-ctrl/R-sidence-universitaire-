@@ -58,6 +58,8 @@ add_subdirectory(verification)
 
 add_executable(menu
     src/menu.cpp
+    src/EtatDesLieux.cpp
+    src/CsvEtatDesLieux.cpp
     src/ServiceResidences.cpp
     src/Statistique.cpp
     src/CsvAttribution.cpp

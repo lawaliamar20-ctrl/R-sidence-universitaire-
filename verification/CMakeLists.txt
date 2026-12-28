@@ -150,3 +150,13 @@ target_compile_options(verification_statistique PRIVATE -Wall -Wextra ${OPTIONS_
 add_test(NAME verification_statistique COMMAND verification_statistique)
 
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/donnees)
+
+# Etats des lieux et exception metier (Membre 3).
+add_executable(verification_etats
+    verification_etats.cpp
+    ${PROJECT_SOURCE_DIR}/src/EtatDesLieux.cpp
+    ${PROJECT_SOURCE_DIR}/src/CsvEtatDesLieux.cpp
+)
+target_include_directories(verification_etats PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_compile_options(verification_etats PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})
+add_test(NAME verification_etats COMMAND verification_etats)

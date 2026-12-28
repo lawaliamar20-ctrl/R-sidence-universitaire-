@@ -1,5 +1,7 @@
 #include "ServiceResidences.hpp"
 
+#include "ErreurMetier.hpp"
+
 #include "Departage.hpp"
 
 #include <algorithm>
@@ -44,14 +46,14 @@ void ServiceResidences::deposerDemande(const DemandeLogement& demande)
         return d.matricule() == matricule;
     })};
     if (dejaLoge || dejaEnAttente) {
-        throw std::invalid_argument("Demande refusee : " + matricule + " est deja en attente ou loge.");
+        throw OperationRefusee("Demande refusee : " + matricule + " est deja en attente ou loge.");
     }
 
     const int depot{demande.numeroDepot()};
     if (std::ranges::any_of(enAttente_, [depot](const DemandeLogement& d) {
             return d.numeroDepot() == depot;
         })) {
-        throw std::invalid_argument("Demande refusee : numero de depot deja utilise : "
+        throw OperationRefusee("Demande refusee : numero de depot deja utilise : "
                                     + std::to_string(depot));
     }
 
@@ -158,10 +160,10 @@ std::vector<Attribution> ServiceResidences::attribuer()
 void ServiceResidences::restaurer(std::vector<Attribution> attributions, int prochainRang)
 {
     if (!attributions_.empty() || !enAttente_.empty() || prochainRang_ != 1) {
-        throw std::invalid_argument("Restauration refusee : le service a deja servi.");
+        throw OperationRefusee("Restauration refusee : le service a deja servi.");
     }
     if (prochainRang < 1) {
-        throw std::invalid_argument("Restauration refusee : prochain rang invalide.");
+        throw OperationRefusee("Restauration refusee : prochain rang invalide.");
     }
 
     std::set<std::string> matricules;
@@ -169,11 +171,11 @@ void ServiceResidences::restaurer(std::vector<Attribution> attributions, int pro
     for (const Attribution& a : attributions) {
         if (!matricules.insert(a.matricule()).second || !rangs.insert(a.rang()).second
             || a.rang() >= prochainRang) {
-            throw std::invalid_argument("Restauration refusee : matricule ou rang incoherent : "
+            throw OperationRefusee("Restauration refusee : matricule ou rang incoherent : "
                                         + a.matricule());
         }
         if (chambreDe(a.matricule()) != a.numeroChambre()) {
-            throw std::invalid_argument("Restauration refusee : " + a.matricule()
+            throw OperationRefusee("Restauration refusee : " + a.matricule()
                                         + " n'est pas dans la chambre indiquee.");
         }
     }
@@ -183,7 +185,7 @@ void ServiceResidences::restaurer(std::vector<Attribution> attributions, int pro
         for (const Chambre& chambre : batiment.getChambres()) {
             for (const std::string& matricule : chambre.getOccupants()) {
                 if (!matricules.contains(matricule)) {
-                    throw std::invalid_argument("Restauration refusee : " + matricule
+                    throw OperationRefusee("Restauration refusee : " + matricule
                                                 + " loge sans attribution.");
                 }
             }
@@ -201,7 +203,7 @@ void ServiceResidences::liberer(const std::string& matricule)
     const std::string sortant{matricule};
     const auto numero{chambreDe(sortant)};
     if (!numero) {
-        throw std::invalid_argument("Sortie refusee : " + sortant + " n'est pas loge.");
+        throw OperationRefusee("Sortie refusee : " + sortant + " n'est pas loge.");
     }
 
     Chambre* chambre{chambreNumero(*numero)};
