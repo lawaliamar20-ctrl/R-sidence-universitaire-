@@ -372,6 +372,18 @@ int executer(const fs::path& dossier)
     }
 }
 
+// Premier lancement : copie les chambres d'exemple, sans jamais toucher a des donnees existantes.
+void initialiserDonnees(const fs::path& dossier)
+{
+    const fs::path exemple{"exemple/chambres.csv"};
+    if (fs::exists(dossier / "chambres.csv") || fs::exists(dossier / "attributions.csv") || !fs::exists(exemple)) {
+        return;
+    }
+    fs::create_directories(dossier);
+    fs::copy_file(exemple, dossier / "chambres.csv");
+    std::cout << "Premier lancement : chambres d'exemple copiees dans " << dossier.string() << "/\n";
+}
+
 } // namespace
 
 int main(int argc, char* argv[])
@@ -395,6 +407,9 @@ int main(int argc, char* argv[])
     }
 
     try {
+        if (arguments.empty()) {
+            initialiserDonnees(dossier);
+        }
         return executer(dossier);
     } catch (const FinEntree&) {
         std::cerr << "\nFin de saisie : rien n'a ete enregistre depuis la derniere sauvegarde.\n";
