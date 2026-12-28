@@ -3,7 +3,17 @@
 #include "../chambre.hpp"
 
 #include <string>
-
+/**
+ * Rôle :
+ * Représenter une demande de logement déposée par un étudiant
+ * et fournir les informations nécessaires à l'étude de son dossier.
+ *
+ * Invariant :
+ * Le matricule est non vide, la distance est positive ou nulle,
+ * la moyenne est comprise entre 0 et 20, le numéro de dépôt
+ * est supérieur ou égal à 1, et la situation sociale ainsi
+ * que le type de chambre sont valides.
+ */
 class DemandeLogement
 {
 private:

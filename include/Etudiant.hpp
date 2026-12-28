@@ -2,7 +2,17 @@
 
 #include <optional>
 #include <string>
-
+/**
+ * Rôle :
+ * Représenter un étudiant et gérer ses informations
+ * personnelles et universitaires nécessaires à son dossier.
+ *
+ * Invariant :
+ * Le matricule, le nom et le prénom sont non vides.
+ * Lorsqu'elle est renseignée, la moyenne est comprise entre 0 et 20.
+ * Les informations complétées (filière, niveau et téléphone)
+ * ne sont pas vides.
+ */
 class Etudiant
 {
 private:

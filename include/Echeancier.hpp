@@ -4,7 +4,15 @@
 
 #include <vector>
 #include <string>
-
+/**
+ * Rôle :
+ * Gérer les loyers des étudiants, enregistrer les échéances,
+ * suivre les paiements et identifier les loyers impayés.
+ *
+ * Invariant :
+ * Un même étudiant ne peut pas avoir deux loyers enregistrés
+ * pour le même mois dans cet échéancier.
+ */
 class Echeancier
 {
 private:
