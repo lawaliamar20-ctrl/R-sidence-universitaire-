@@ -2,8 +2,8 @@
 
 #include "Loyer.hpp"
 
-#include <vector>
 #include <string>
+#include <vector>
 /**
  * Rôle :
  * Gérer les loyers des étudiants, enregistrer les échéances,
@@ -13,22 +13,21 @@
  * Un même étudiant ne peut pas avoir deux loyers enregistrés
  * pour le même mois dans cet échéancier.
  */
-class Echeancier
-{
-private:
+class Echeancier {
+  private:
     std::vector<Loyer> loyers_;
 
-public:
+  public:
     void emettre(const Loyer& loyer);
 
-    void payer(const std::string& matricule,
-               const Mois& mois,
-               const Montant& montant);
+    void payer(const std::string& matricule, const Mois& mois, const Montant& montant);
 
     [[nodiscard]] std::vector<Loyer> impayes(const Mois& mois) const;
 
     [[nodiscard]] std::size_t nombreLoyers() const noexcept;
 
     // Tous les loyers, pour la sauvegarde.
-    [[nodiscard]] const std::vector<Loyer>& loyers() const noexcept { return loyers_; }
+    [[nodiscard]] const std::vector<Loyer>& loyers() const noexcept {
+        return loyers_;
+    }
 };

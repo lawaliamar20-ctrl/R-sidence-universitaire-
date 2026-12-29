@@ -1,30 +1,23 @@
 #include "residence.hpp"
 
-Residence::Residence(const std::string& pNom,
-                     const std::string& pAdresse)
-    : nom(pNom), adresse(pAdresse)
-{
-}
+Residence::Residence(const std::string& pNom, const std::string& pAdresse)
+    : nom(pNom), adresse(pAdresse) {}
 
-std::string Residence::getNom() const
-{
+std::string Residence::getNom() const {
     return nom;
 }
 
-std::string Residence::getAdresse() const
-{
+std::string Residence::getAdresse() const {
     return adresse;
 }
 
-bool Residence::ajouterBatiment(const Batiment& nouveauBatiment)
-{
+bool Residence::ajouterBatiment(const Batiment& nouveauBatiment) {
     // Verifier si le nom du batiment existe deja
     if (rechercherBatiment(nouveauBatiment.getNom()) != nullptr)
         return false;
 
     // Verifier les numeros de chambres
-    for (const auto& chambre : nouveauBatiment.getChambres())
-    {
+    for (const auto& chambre : nouveauBatiment.getChambres()) {
         if (rechercherChambre(chambre.getNumero()) != nullptr)
             return false;
     }
@@ -35,10 +28,7 @@ bool Residence::ajouterBatiment(const Batiment& nouveauBatiment)
     return true;
 }
 
-bool Residence::ajouterChambre(
-    const std::string& nomBatiment,
-    const Chambre& chambre)
-{
+bool Residence::ajouterChambre(const std::string& nomBatiment, const Chambre& chambre) {
     // Refuser un numero deja utilise dans la residence
     if (rechercherChambre(chambre.getNumero()) != nullptr)
         return false;
@@ -52,14 +42,10 @@ bool Residence::ajouterChambre(
     return batiment->ajouterChambre(chambre);
 }
 
-bool Residence::supprimerBatiment(const std::string& nomBatiment)
-{
-    for (auto it = batiments.begin(); it != batiments.end(); ++it)
-    {
-        if (it->getNom() == nomBatiment)
-        {
-            for (const auto& chambre : it->getChambres())
-            {
+bool Residence::supprimerBatiment(const std::string& nomBatiment) {
+    for (auto it = batiments.begin(); it != batiments.end(); ++it) {
+        if (it->getNom() == nomBatiment) {
+            for (const auto& chambre : it->getChambres()) {
                 if (chambre.getNombreOccupants() != 0)
                     return false;
             }
@@ -72,10 +58,8 @@ bool Residence::supprimerBatiment(const std::string& nomBatiment)
     return false;
 }
 
-Batiment* Residence::rechercherBatiment(const std::string& nomBatiment)
-{
-    for (auto& batiment : batiments)
-    {
+Batiment* Residence::rechercherBatiment(const std::string& nomBatiment) {
+    for (auto& batiment : batiments) {
         if (batiment.getNom() == nomBatiment)
             return &batiment;
     }
@@ -83,11 +67,8 @@ Batiment* Residence::rechercherBatiment(const std::string& nomBatiment)
     return nullptr;
 }
 
-const Batiment* Residence::rechercherBatiment(
-    const std::string& nomBatiment) const
-{
-    for (const auto& batiment : batiments)
-    {
+const Batiment* Residence::rechercherBatiment(const std::string& nomBatiment) const {
+    for (const auto& batiment : batiments) {
         if (batiment.getNom() == nomBatiment)
             return &batiment;
     }
@@ -95,10 +76,8 @@ const Batiment* Residence::rechercherBatiment(
     return nullptr;
 }
 
-Chambre* Residence::rechercherChambre(int numero)
-{
-    for (auto& batiment : batiments)
-    {
+Chambre* Residence::rechercherChambre(int numero) {
+    for (auto& batiment : batiments) {
         Chambre* chambre = batiment.rechercherChambre(numero);
 
         if (chambre != nullptr)
@@ -108,10 +87,8 @@ Chambre* Residence::rechercherChambre(int numero)
     return nullptr;
 }
 
-const Chambre* Residence::rechercherChambre(int numero) const
-{
-    for (const auto& batiment : batiments)
-    {
+const Chambre* Residence::rechercherChambre(int numero) const {
+    for (const auto& batiment : batiments) {
         const Chambre* chambre = batiment.rechercherChambre(numero);
 
         if (chambre != nullptr)
@@ -121,13 +98,11 @@ const Chambre* Residence::rechercherChambre(int numero) const
     return nullptr;
 }
 
-int Residence::getNombreBatiments() const
-{
+int Residence::getNombreBatiments() const {
     return static_cast<int>(batiments.size());
 }
 
-int Residence::getNombreChambres() const
-{
+int Residence::getNombreChambres() const {
     int total = 0;
 
     for (const auto& batiment : batiments)
@@ -136,8 +111,7 @@ int Residence::getNombreChambres() const
     return total;
 }
 
-int Residence::getNombrePlacesDisponibles() const
-{
+int Residence::getNombrePlacesDisponibles() const {
     int total = 0;
 
     for (const auto& batiment : batiments)
@@ -146,12 +120,10 @@ int Residence::getNombrePlacesDisponibles() const
     return total;
 }
 
-int Residence::getNombreOccupants() const
-{
+int Residence::getNombreOccupants() const {
     int total = 0;
 
-    for (const auto& batiment : batiments)
-    {
+    for (const auto& batiment : batiments) {
         for (const auto& chambre : batiment.getChambres())
             total += chambre.getNombreOccupants();
     }
@@ -159,15 +131,12 @@ int Residence::getNombreOccupants() const
     return total;
 }
 
-double Residence::getTauxOccupation() const
-{
+double Residence::getTauxOccupation() const {
     int capaciteTotale = 0;
     int occupants = 0;
 
-    for (const auto& batiment : batiments)
-    {
-        for (const auto& chambre : batiment.getChambres())
-        {
+    for (const auto& batiment : batiments) {
+        for (const auto& chambre : batiment.getChambres()) {
             capaciteTotale += chambre.getCapacite();
             occupants += chambre.getNombreOccupants();
         }
@@ -179,7 +148,6 @@ double Residence::getTauxOccupation() const
     return 100.0 * occupants / capaciteTotale;
 }
 
-const std::vector<Batiment>& Residence::getBatiments() const
-{
+const std::vector<Batiment>& Residence::getBatiments() const {
     return batiments;
 }

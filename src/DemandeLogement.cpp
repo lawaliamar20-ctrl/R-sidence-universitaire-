@@ -2,36 +2,24 @@
 
 #include <stdexcept>
 
-DemandeLogement::DemandeLogement(const std::string& matricule,
-                                 int distanceKm,
-                                 SituationSociale situationSociale,
-                                 int moyenne,
-                                 int numeroDepot,
-                                 TypeChambre typeChambre,
-                                 bool boursier,
-                                 bool domicileHorsRegion)
-    : matricule_(matricule),
-      distanceKm_(distanceKm),
-      situationSociale_(situationSociale),
-      moyenne_(moyenne),
-      numeroDepot_(numeroDepot),
-      typeChambre_(typeChambre),
-      boursier_(boursier),
-      domicileHorsRegion_(domicileHorsRegion)
-{
+DemandeLogement::DemandeLogement(const std::string& matricule, int distanceKm,
+                                 SituationSociale situationSociale, int moyenne, int numeroDepot,
+                                 TypeChambre typeChambre, bool boursier, bool domicileHorsRegion)
+    : matricule_(matricule), distanceKm_(distanceKm), situationSociale_(situationSociale),
+      moyenne_(moyenne), numeroDepot_(numeroDepot), typeChambre_(typeChambre), boursier_(boursier),
+      domicileHorsRegion_(domicileHorsRegion) {
     if (matricule_.empty())
         throw std::invalid_argument("Le matricule ne peut pas etre vide.");
 
     (void)versTexte(situationSociale_);
-    switch (typeChambre_)
-{
+    switch (typeChambre_) {
     case TypeChambre::Simple:
     case TypeChambre::Double:
         break;
 
     default:
         throw std::invalid_argument("Le type de chambre est invalide.");
-}
+    }
 
     if (distanceKm_ < 0)
         throw std::invalid_argument("La distance ne peut pas etre negative.");
@@ -43,42 +31,34 @@ DemandeLogement::DemandeLogement(const std::string& matricule,
         throw std::invalid_argument("Le numero de depot doit etre positif.");
 }
 
-const std::string& DemandeLogement::matricule() const noexcept
-{
+const std::string& DemandeLogement::matricule() const noexcept {
     return matricule_;
 }
 
-int DemandeLogement::distanceKm() const noexcept
-{
+int DemandeLogement::distanceKm() const noexcept {
     return distanceKm_;
 }
 
-SituationSociale DemandeLogement::situationSociale() const noexcept
-{
+SituationSociale DemandeLogement::situationSociale() const noexcept {
     return situationSociale_;
 }
 
-int DemandeLogement::moyenne() const noexcept
-{
+int DemandeLogement::moyenne() const noexcept {
     return moyenne_;
 }
 
-int DemandeLogement::numeroDepot() const noexcept
-{
+int DemandeLogement::numeroDepot() const noexcept {
     return numeroDepot_;
 }
 
-TypeChambre DemandeLogement::typeChambre() const noexcept
-{
+TypeChambre DemandeLogement::typeChambre() const noexcept {
     return typeChambre_;
 }
 
-bool DemandeLogement::boursier() const noexcept
-{
+bool DemandeLogement::boursier() const noexcept {
     return boursier_;
 }
 
-bool DemandeLogement::domicileHorsRegion() const noexcept
-{
+bool DemandeLogement::domicileHorsRegion() const noexcept {
     return domicileHorsRegion_;
 }

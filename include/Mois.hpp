@@ -12,11 +12,11 @@
  * entre 1 et 12.
  */
 class Mois {
-private:
+  private:
     int annee_;
     unsigned int mois_;
 
-public:
+  public:
     // Un Mois doit représenter une date valide.
     Mois(int annee, unsigned int mois);
 

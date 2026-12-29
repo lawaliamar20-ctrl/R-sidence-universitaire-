@@ -23,9 +23,8 @@
 // Règle des chambres doubles (enseignant) : une place à la fois ; on complète d'abord une double à
 // moitié occupée, sinon on prend une chambre libre du type demandé, sinon la demande reste en
 // attente. Les chambres en maintenance ne sont jamais utilisées.
-class ServiceResidences
-{
-public:
+class ServiceResidences {
+  public:
     // Lève std::invalid_argument si la politique est nulle ou si deux chambres ont le même numéro.
     ServiceResidences(Residence residence, std::unique_ptr<PolitiqueAttribution> politique,
                       const Mois& moisEntree);
@@ -51,12 +50,20 @@ public:
     // Garantie forte.
     void restaurer(std::vector<Attribution> attributions, int prochainRang);
 
-    [[nodiscard]] int prochainRang() const noexcept { return prochainRang_; }
-    [[nodiscard]] const Residence& residence() const noexcept { return residence_; }
-    [[nodiscard]] const std::vector<Attribution>& attributions() const noexcept { return attributions_; }
-    [[nodiscard]] std::size_t nombreEnAttente() const noexcept { return enAttente_.size(); }
+    [[nodiscard]] int prochainRang() const noexcept {
+        return prochainRang_;
+    }
+    [[nodiscard]] const Residence& residence() const noexcept {
+        return residence_;
+    }
+    [[nodiscard]] const std::vector<Attribution>& attributions() const noexcept {
+        return attributions_;
+    }
+    [[nodiscard]] std::size_t nombreEnAttente() const noexcept {
+        return enAttente_.size();
+    }
 
-private:
+  private:
     struct Emplacement {
         std::string batiment;
         int numero;

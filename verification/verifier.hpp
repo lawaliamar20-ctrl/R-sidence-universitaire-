@@ -7,8 +7,7 @@ namespace verification {
 
 inline int echecs{0};
 
-inline void verifier(bool condition, const char* description)
-{
+inline void verifier(bool condition, const char* description) {
     std::cout << (condition ? "OK     " : "ECHEC  ") << description << '\n';
     if (!condition) {
         ++echecs;
@@ -16,8 +15,7 @@ inline void verifier(bool condition, const char* description)
 }
 
 // Code de retour du programme : 0 si tout est OK, 1 sinon (lisible par ctest).
-[[nodiscard]] inline int bilan()
-{
+[[nodiscard]] inline int bilan() {
     return echecs == 0 ? 0 : 1;
 }
 

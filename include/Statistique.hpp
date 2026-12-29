@@ -25,9 +25,9 @@ struct OccupationBatiment {
 
 // Bilan des loyers non soldés d'un mois.
 struct BilanImpayes {
-    int nombre;          // loyers non soldés
-    int nombrePartiels;  // parmi eux, ceux dont une partie a déjà été payée
-    Montant total;       // somme des restes à payer
+    int nombre;         // loyers non soldés
+    int nombrePartiels; // parmi eux, ceux dont une partie a déjà été payée
+    Montant total;      // somme des restes à payer
 };
 
 // Un élément par bâtiment, dans l'ordre de la résidence.

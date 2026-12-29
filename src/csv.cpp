@@ -1,75 +1,59 @@
-#include <utility>
 #include "csv.hpp"
 #include <fstream>
 #include <sstream>
-#include <vector>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
-namespace csv
-{
-    bool sauvegarderChambres(
-        const Residence& residence,
-        const std::string& chemin
-    )
-    {
-        std::ofstream fichier(chemin);
+namespace csv {
+bool sauvegarderChambres(const Residence& residence, const std::string& chemin) {
+    std::ofstream fichier(chemin);
 
-        if (!fichier.is_open())
-            return false;
+    if (!fichier.is_open())
+        return false;
 
-        fichier << "batiment;numero;type;etat;occupants\n";
+    fichier << "batiment;numero;type;etat;occupants\n";
 
-        for (const auto& batiment : residence.getBatiments())
-        {
-            for (const auto& chambre : batiment.getChambres())
-            {
-                fichier << batiment.getNom() << ";";
-                fichier << chambre.getNumero() << ";";
+    for (const auto& batiment : residence.getBatiments()) {
+        for (const auto& chambre : batiment.getChambres()) {
+            fichier << batiment.getNom() << ";";
+            fichier << chambre.getNumero() << ";";
 
-                fichier << (
-                    chambre.getType() == TypeChambre::Simple
-                    ? "Simple" : "Double"
-                ) << ";";
+            fichier << (chambre.getType() == TypeChambre::Simple ? "Simple" : "Double") << ";";
 
-                switch (chambre.getEtat())
-                {
-                    case EtatChambre::Libre:
-                        fichier << "Libre";
-                        break;
+            switch (chambre.getEtat()) {
+            case EtatChambre::Libre:
+                fichier << "Libre";
+                break;
 
-                    case EtatChambre::Occupee:
-                        fichier << "Occupee";
-                        break;
+            case EtatChambre::Occupee:
+                fichier << "Occupee";
+                break;
 
-                    case EtatChambre::Maintenance:
-                        fichier << "Maintenance";
-                        break;
-                }
-
-                fichier << ";";
-
-                const auto& occupants = chambre.getOccupants();
-
-                for (std::size_t i = 0; i < occupants.size(); ++i)
-                {
-                    if (i > 0)
-                        fichier << "|";
-
-                    fichier << occupants[i];
-                }
-
-                fichier << "\n";
+            case EtatChambre::Maintenance:
+                fichier << "Maintenance";
+                break;
             }
-        }
 
-        return fichier.good();
+            fichier << ";";
+
+            const auto& occupants = chambre.getOccupants();
+
+            for (std::size_t i = 0; i < occupants.size(); ++i) {
+                if (i > 0)
+                    fichier << "|";
+
+                fichier << occupants[i];
+            }
+
+            fichier << "\n";
+        }
     }
 
-    bool chargerChambres(
-    Residence& residence,
-    const std::string& chemin
-)
-{
+    return fichier.good();
+}
+
+bool chargerChambres(Residence& residence, const std::string& chemin) {
     std::ifstream fichier(chemin);
 
     if (!fichier.is_open())
@@ -89,10 +73,8 @@ namespace csv
     // Copie temporaire pour eviter les modifications partielles
     Residence copie = residence;
 
-    try
-    {
-        while (std::getline(fichier, ligne))
-        {
+    try {
+        while (std::getline(fichier, ligne)) {
             if (!ligne.empty() && ligne.back() == '\r')
                 ligne.pop_back();
 
@@ -107,10 +89,8 @@ namespace csv
             std::string etatTexte;
             std::string occupantsTexte;
 
-            if (!std::getline(ss, nomBatiment, ';') ||
-                !std::getline(ss, numeroTexte, ';') ||
-                !std::getline(ss, typeTexte, ';') ||
-                !std::getline(ss, etatTexte, ';'))
+            if (!std::getline(ss, nomBatiment, ';') || !std::getline(ss, numeroTexte, ';') ||
+                !std::getline(ss, typeTexte, ';') || !std::getline(ss, etatTexte, ';'))
                 return false;
 
             std::getline(ss, occupantsTexte);
@@ -144,21 +124,15 @@ namespace csv
             else
                 return false;
 
-            Chambre chambre(
-                numero,
-                type,
-                etat == EtatChambre::Maintenance
-                    ? EtatChambre::Maintenance
-                    : EtatChambre::Libre
-            );
+            Chambre chambre(numero, type,
+                            etat == EtatChambre::Maintenance ? EtatChambre::Maintenance
+                                                             : EtatChambre::Libre);
 
-            if (!occupantsTexte.empty())
-            {
+            if (!occupantsTexte.empty()) {
                 std::stringstream liste(occupantsTexte);
                 std::string matricule;
 
-                while (std::getline(liste, matricule, '|'))
-                {
+                while (std::getline(liste, matricule, '|')) {
                     if (!chambre.ajouterOccupant(matricule))
                         return false;
                 }
@@ -170,9 +144,7 @@ namespace csv
             if (!copie.ajouterChambre(nomBatiment, chambre))
                 return false;
         }
-    }
-    catch (const std::exception&)
-    {
+    } catch (const std::exception&) {
         return false;
     }
 
@@ -184,4 +156,4 @@ namespace csv
     return true;
 }
 
-}
+} // namespace csv

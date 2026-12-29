@@ -1,12 +1,8 @@
 #pragma once
 
-#include <string>
 #include <iosfwd>
-enum class TypeEtat
-{
-    Entree,
-    Sortie
-};
+#include <string>
+enum class TypeEtat { Entree, Sortie };
 /**
  * Rôle :
  * Représenter un état des lieux d'entrée ou de sortie
@@ -17,18 +13,15 @@ enum class TypeEtat
  * le numéro de chambre est positif et les observations
  * ne sont pas vides.
  */
-class EtatDesLieux
-{
-private:
+class EtatDesLieux {
+  private:
     TypeEtat type_;
     std::string matricule_;
     int numeroChambre_;
     std::string observations_;
 
-public:
-    EtatDesLieux(TypeEtat type,
-                 const std::string& matricule,
-                 int numeroChambre,
+  public:
+    EtatDesLieux(TypeEtat type, const std::string& matricule, int numeroChambre,
                  const std::string& observations);
 
     [[nodiscard]] TypeEtat type() const noexcept;

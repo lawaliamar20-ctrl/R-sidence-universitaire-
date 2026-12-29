@@ -13,8 +13,7 @@
 ServiceResidences::ServiceResidences(Residence residence,
                                      std::unique_ptr<PolitiqueAttribution> politique,
                                      const Mois& moisEntree)
-    : residence_{std::move(residence)}, politique_{std::move(politique)}, moisEntree_{moisEntree}
-{
+    : residence_{std::move(residence)}, politique_{std::move(politique)}, moisEntree_{moisEntree} {
     if (!politique_) {
         throw std::invalid_argument("ServiceResidences : la politique ne peut pas etre nulle.");
     }
@@ -24,44 +23,40 @@ ServiceResidences::ServiceResidences(Residence residence,
     for (const Batiment& batiment : residence_.getBatiments()) {
         for (const Chambre& chambre : batiment.getChambres()) {
             if (!numeros.insert(chambre.getNumero()).second) {
-                throw std::invalid_argument("ServiceResidences : numero de chambre en double : "
-                                            + std::to_string(chambre.getNumero()));
+                throw std::invalid_argument("ServiceResidences : numero de chambre en double : " +
+                                            std::to_string(chambre.getNumero()));
             }
             for (const std::string& matricule : chambre.getOccupants()) {
                 if (!loges.insert(matricule).second) {
-                    throw std::invalid_argument("ServiceResidences : " + matricule
-                                                + " occupe deux chambres.");
+                    throw std::invalid_argument("ServiceResidences : " + matricule +
+                                                " occupe deux chambres.");
                 }
             }
         }
     }
 }
 
-void ServiceResidences::deposerDemande(const DemandeLogement& demande)
-{
+void ServiceResidences::deposerDemande(const DemandeLogement& demande) {
     const std::string& matricule{demande.matricule()};
 
     const bool dejaLoge{chambreDe(matricule).has_value()};
-    const bool dejaEnAttente{std::ranges::any_of(enAttente_, [&matricule](const DemandeLogement& d) {
-        return d.matricule() == matricule;
-    })};
+    const bool dejaEnAttente{std::ranges::any_of(
+        enAttente_, [&matricule](const DemandeLogement& d) { return d.matricule() == matricule; })};
     if (dejaLoge || dejaEnAttente) {
         throw OperationRefusee("Demande refusee : " + matricule + " est deja en attente ou loge.");
     }
 
     const int depot{demande.numeroDepot()};
-    if (std::ranges::any_of(enAttente_, [depot](const DemandeLogement& d) {
-            return d.numeroDepot() == depot;
-        })) {
-        throw OperationRefusee("Demande refusee : numero de depot deja utilise : "
-                                    + std::to_string(depot));
+    if (std::ranges::any_of(
+            enAttente_, [depot](const DemandeLogement& d) { return d.numeroDepot() == depot; })) {
+        throw OperationRefusee("Demande refusee : numero de depot deja utilise : " +
+                               std::to_string(depot));
     }
 
     enAttente_.push_back(demande);
 }
 
-std::vector<DemandeLogement> ServiceResidences::trierEnAttente() const
-{
+std::vector<DemandeLogement> ServiceResidences::trierEnAttente() const {
     std::vector<DemandeLogement> triees{enAttente_};
     std::ranges::sort(triees, [this](const DemandeLogement& a, const DemandeLogement& b) {
         return passeAvant(a, b, *politique_);
@@ -69,18 +64,17 @@ std::vector<DemandeLogement> ServiceResidences::trierEnAttente() const
     return triees;
 }
 
-std::vector<DemandeLogement> ServiceResidences::classement() const
-{
+std::vector<DemandeLogement> ServiceResidences::classement() const {
     return trierEnAttente();
 }
 
-std::optional<ServiceResidences::Emplacement> ServiceResidences::chercherPlace(TypeChambre type) const
-{
+std::optional<ServiceResidences::Emplacement>
+ServiceResidences::chercherPlace(TypeChambre type) const {
     const auto chercher = [this, type](int occupantsVoulus) -> std::optional<Emplacement> {
         for (const Batiment& batiment : residence_.getBatiments()) {
             for (const Chambre& chambre : batiment.getChambres()) {
-                if (chambre.getType() == type && chambre.estDisponible()
-                    && chambre.getNombreOccupants() == occupantsVoulus) {
+                if (chambre.getType() == type && chambre.estDisponible() &&
+                    chambre.getNombreOccupants() == occupantsVoulus) {
                     return Emplacement{batiment.getNom(), chambre.getNumero()};
                 }
             }
@@ -97,8 +91,7 @@ std::optional<ServiceResidences::Emplacement> ServiceResidences::chercherPlace(T
     return chercher(0);
 }
 
-Chambre* ServiceResidences::chambreNumero(int numero)
-{
+Chambre* ServiceResidences::chambreNumero(int numero) {
     for (const Batiment& batiment : residence_.getBatiments()) {
         if (batiment.rechercherChambre(numero) != nullptr) {
             Batiment* modifiable{residence_.rechercherBatiment(batiment.getNom())};
@@ -108,11 +101,11 @@ Chambre* ServiceResidences::chambreNumero(int numero)
     return nullptr;
 }
 
-std::optional<int> ServiceResidences::chambreDe(const std::string& matricule) const
-{
+std::optional<int> ServiceResidences::chambreDe(const std::string& matricule) const {
     for (const Batiment& batiment : residence_.getBatiments()) {
         for (const Chambre& chambre : batiment.getChambres()) {
-            if (std::ranges::find(chambre.getOccupants(), matricule) != chambre.getOccupants().end()) {
+            if (std::ranges::find(chambre.getOccupants(), matricule) !=
+                chambre.getOccupants().end()) {
                 return chambre.getNumero();
             }
         }
@@ -120,8 +113,7 @@ std::optional<int> ServiceResidences::chambreDe(const std::string& matricule) co
     return std::nullopt;
 }
 
-std::vector<Attribution> ServiceResidences::attribuer()
-{
+std::vector<Attribution> ServiceResidences::attribuer() {
     std::vector<Attribution> nouvelles;
 
     for (const DemandeLogement& demande : trierEnAttente()) {
@@ -143,7 +135,8 @@ std::vector<Attribution> ServiceResidences::attribuer()
         Attribution copie{attribution};
 
         if (!chambre->ajouterOccupant(matricule)) {
-            throw std::logic_error("ServiceResidences : la chambre choisie n'accepte plus d'occupant.");
+            throw std::logic_error(
+                "ServiceResidences : la chambre choisie n'accepte plus d'occupant.");
         }
         attributions_.push_back(std::move(attribution));
         nouvelles.push_back(std::move(copie));
@@ -157,8 +150,7 @@ std::vector<Attribution> ServiceResidences::attribuer()
     return nouvelles;
 }
 
-void ServiceResidences::restaurer(std::vector<Attribution> attributions, int prochainRang)
-{
+void ServiceResidences::restaurer(std::vector<Attribution> attributions, int prochainRang) {
     if (!attributions_.empty() || !enAttente_.empty() || prochainRang_ != 1) {
         throw OperationRefusee("Restauration refusee : le service a deja servi.");
     }
@@ -169,14 +161,14 @@ void ServiceResidences::restaurer(std::vector<Attribution> attributions, int pro
     std::set<std::string> matricules;
     std::set<int> rangs;
     for (const Attribution& a : attributions) {
-        if (!matricules.insert(a.matricule()).second || !rangs.insert(a.rang()).second
-            || a.rang() >= prochainRang) {
-            throw OperationRefusee("Restauration refusee : matricule ou rang incoherent : "
-                                        + a.matricule());
+        if (!matricules.insert(a.matricule()).second || !rangs.insert(a.rang()).second ||
+            a.rang() >= prochainRang) {
+            throw OperationRefusee("Restauration refusee : matricule ou rang incoherent : " +
+                                   a.matricule());
         }
         if (chambreDe(a.matricule()) != a.numeroChambre()) {
-            throw OperationRefusee("Restauration refusee : " + a.matricule()
-                                        + " n'est pas dans la chambre indiquee.");
+            throw OperationRefusee("Restauration refusee : " + a.matricule() +
+                                   " n'est pas dans la chambre indiquee.");
         }
     }
 
@@ -185,8 +177,8 @@ void ServiceResidences::restaurer(std::vector<Attribution> attributions, int pro
         for (const Chambre& chambre : batiment.getChambres()) {
             for (const std::string& matricule : chambre.getOccupants()) {
                 if (!matricules.contains(matricule)) {
-                    throw OperationRefusee("Restauration refusee : " + matricule
-                                                + " loge sans attribution.");
+                    throw OperationRefusee("Restauration refusee : " + matricule +
+                                           " loge sans attribution.");
                 }
             }
         }
@@ -197,8 +189,7 @@ void ServiceResidences::restaurer(std::vector<Attribution> attributions, int pro
     prochainRang_ = prochainRang;
 }
 
-void ServiceResidences::liberer(const std::string& matricule)
-{
+void ServiceResidences::liberer(const std::string& matricule) {
     // Copie : l'argument peut designer une chaine que les effacements ci-dessous detruisent.
     const std::string sortant{matricule};
     const auto numero{chambreDe(sortant)};
@@ -208,9 +199,9 @@ void ServiceResidences::liberer(const std::string& matricule)
 
     Chambre* chambre{chambreNumero(*numero)};
     if (chambre == nullptr || !chambre->retirerOccupant(sortant)) {
-        throw std::logic_error("ServiceResidences : la chambre de " + sortant + " est incoherente.");
+        throw std::logic_error("ServiceResidences : la chambre de " + sortant +
+                               " est incoherente.");
     }
-    std::erase_if(attributions_, [&sortant](const Attribution& a) {
-        return a.matricule() == sortant;
-    });
+    std::erase_if(attributions_,
+                  [&sortant](const Attribution& a) { return a.matricule() == sortant; });
 }

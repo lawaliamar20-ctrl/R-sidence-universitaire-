@@ -14,8 +14,7 @@ constexpr std::string_view enTete{"matricule;numeroChambre;rang;annee;mois"};
 constexpr std::size_t nombreDeChamps{5};
 constexpr std::string_view prefixeRang{"prochainRang;"};
 
-std::vector<std::string> decouper(const std::string& ligne)
-{
+std::vector<std::string> decouper(const std::string& ligne) {
     std::vector<std::string> champs;
     std::size_t debut{0};
     while (true) {
@@ -30,41 +29,36 @@ std::vector<std::string> decouper(const std::string& ligne)
 }
 
 // Lit un nombre en exigeant que tout le texte soit consommé (pas de "12a", pas de vide).
-template <typename Entier>
-Entier lireNombre(const std::string& texte, const char* nom)
-{
+template <typename Entier> Entier lireNombre(const std::string& texte, const char* nom) {
     Entier valeur{};
     const char* const fin{texte.data() + texte.size()};
     const auto resultat{std::from_chars(texte.data(), fin, valeur)};
     if (texte.empty() || resultat.ec != std::errc{} || resultat.ptr != fin) {
-        throw std::invalid_argument(std::string{"valeur invalide pour "} + nom + " : '" + texte + "'");
+        throw std::invalid_argument(std::string{"valeur invalide pour "} + nom + " : '" + texte +
+                                    "'");
     }
     return valeur;
 }
 
-[[nodiscard]] bool estEcrivable(const std::string& matricule)
-{
+[[nodiscard]] bool estEcrivable(const std::string& matricule) {
     return matricule.find_first_of(";\r\n") == std::string::npos;
 }
 
-Attribution lireLigne(const std::string& ligne)
-{
+Attribution lireLigne(const std::string& ligne) {
     const auto champs{decouper(ligne)};
     if (champs.size() != nombreDeChamps) {
-        throw std::invalid_argument("5 champs attendus, " + std::to_string(champs.size()) + " trouves");
+        throw std::invalid_argument("5 champs attendus, " + std::to_string(champs.size()) +
+                                    " trouves");
     }
-    return Attribution{champs[0],
-                       lireNombre<int>(champs[1], "numeroChambre"),
-                       lireNombre<int>(champs[2], "rang"),
-                       Mois{lireNombre<int>(champs[3], "annee"),
-                            lireNombre<unsigned int>(champs[4], "mois")}};
+    return Attribution{
+        champs[0], lireNombre<int>(champs[1], "numeroChambre"), lireNombre<int>(champs[2], "rang"),
+        Mois{lireNombre<int>(champs[3], "annee"), lireNombre<unsigned int>(champs[4], "mois")}};
 }
 
 } // namespace
 
-void sauvegarderAttributions(const std::string& chemin, const std::vector<Attribution>& attributions,
-                             int prochainRang)
-{
+void sauvegarderAttributions(const std::string& chemin,
+                             const std::vector<Attribution>& attributions, int prochainRang) {
     if (prochainRang < 1) {
         throw std::invalid_argument("Le prochain rang doit etre au moins 1.");
     }
@@ -77,8 +71,9 @@ void sauvegarderAttributions(const std::string& chemin, const std::vector<Attrib
     // Vérifier d'abord, écrire ensuite : on ne touche à rien si une donnée est inécrivable.
     for (const Attribution& attribution : attributions) {
         if (!estEcrivable(attribution.matricule())) {
-            throw std::invalid_argument("Matricule non enregistrable (';' ou retour a la ligne) : "
-                                        + attribution.matricule());
+            throw std::invalid_argument(
+                "Matricule non enregistrable (';' ou retour a la ligne) : " +
+                attribution.matricule());
         }
     }
 
@@ -111,16 +106,15 @@ void sauvegarderAttributions(const std::string& chemin, const std::vector<Attrib
     }
 }
 
-SauvegardeAttributions chargerAttributions(const std::string& chemin)
-{
+SauvegardeAttributions chargerAttributions(const std::string& chemin) {
     std::ifstream fichier{chemin};
     if (!fichier) {
         throw std::runtime_error("Impossible d'ouvrir le fichier : " + chemin);
     }
 
     const auto echec = [&chemin](std::size_t numeroLigne, const std::string& cause) {
-        return std::runtime_error("Fichier " + chemin + ", ligne " + std::to_string(numeroLigne)
-                                  + " : " + cause);
+        return std::runtime_error("Fichier " + chemin + ", ligne " + std::to_string(numeroLigne) +
+                                  " : " + cause);
     };
 
     std::string ligne;
@@ -170,7 +164,8 @@ SauvegardeAttributions chargerAttributions(const std::string& chemin)
                 throw std::invalid_argument("matricule en double : " + attribution.matricule());
             }
             if (!rangs.insert(attribution.rang()).second) {
-                throw std::invalid_argument("rang en double : " + std::to_string(attribution.rang()));
+                throw std::invalid_argument("rang en double : " +
+                                            std::to_string(attribution.rang()));
             }
             if (attribution.rang() >= prochainRang) {
                 throw std::invalid_argument("rang superieur ou egal a prochainRang");

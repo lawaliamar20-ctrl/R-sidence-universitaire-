@@ -13,9 +13,8 @@
  * Les informations complétées (filière, niveau et téléphone)
  * ne sont pas vides.
  */
-class Etudiant
-{
-private:
+class Etudiant {
+  private:
     std::string matricule_;
     std::string nom_;
     std::string prenom_;
@@ -25,15 +24,12 @@ private:
     std::optional<double> moyenne_;
     std::string telephone_;
 
-public:
+  public:
     // Constructeur
-    Etudiant(const std::string& matricule,
-             const std::string& nom,
-             const std::string& prenom);
+    Etudiant(const std::string& matricule, const std::string& nom, const std::string& prenom);
 
     // Compléter les informations
-    void completerInformations(const std::string& filiere,
-                               const std::string& niveau,
+    void completerInformations(const std::string& filiere, const std::string& niveau,
                                const std::string& telephone);
 
     // Modifier certaines informations

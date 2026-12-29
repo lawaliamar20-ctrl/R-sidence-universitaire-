@@ -8,8 +8,7 @@
 
 namespace {
 
-bool refuse(const char* contenu)
-{
+bool refuse(const char* contenu) {
     std::ofstream{"etats_faux.csv"} << contenu;
     try {
         (void)chargerEtats("etats_faux.csv");
@@ -21,8 +20,7 @@ bool refuse(const char* contenu)
 
 } // namespace
 
-int main()
-{
+int main() {
     using verification::verifier;
 
     const std::vector<EtatDesLieux> etats{
@@ -30,8 +28,8 @@ int main()
         EtatDesLieux{TypeEtat::Sortie, "INF025019", 101, "Vitre cassee"}};
     sauvegarderEtats("etats.csv", etats);
     const auto relus{chargerEtats("etats.csv")};
-    verifier(relus.size() == 2 && relus[1].type() == TypeEtat::Sortie
-                 && relus[1].observations() == "Vitre cassee",
+    verifier(relus.size() == 2 && relus[1].type() == TypeEtat::Sortie &&
+                 relus[1].observations() == "Vitre cassee",
              "aller-retour des etats des lieux");
 
     verifier(refuse("mauvais\n"), "en-tete incorrect refuse");

@@ -1,6 +1,6 @@
 #pragma once
-#include "SituationSociale.hpp"
 #include "../chambre.hpp"
+#include "SituationSociale.hpp"
 
 #include <string>
 /**
@@ -14,9 +14,8 @@
  * est supérieur ou égal à 1, et la situation sociale ainsi
  * que le type de chambre sont valides.
  */
-class DemandeLogement
-{
-private:
+class DemandeLogement {
+  private:
     std::string matricule_;
     int distanceKm_;
     SituationSociale situationSociale_;
@@ -26,14 +25,9 @@ private:
     bool boursier_;
     bool domicileHorsRegion_;
 
-public:
-    DemandeLogement(const std::string& matricule,
-                    int distanceKm,
-                    SituationSociale situationSociale,
-                    int moyenne,
-                    int numeroDepot,
-                    TypeChambre typeChambre,
-                    bool boursier,
+  public:
+    DemandeLogement(const std::string& matricule, int distanceKm, SituationSociale situationSociale,
+                    int moyenne, int numeroDepot, TypeChambre typeChambre, bool boursier,
                     bool domicileHorsRegion);
 
     [[nodiscard]] const std::string& matricule() const noexcept;

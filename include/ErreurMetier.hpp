@@ -7,9 +7,8 @@
 //        sortie d'un etudiant non loge, loyer sans logement...).
 // Invariant : porte toujours un message ; derive de std::invalid_argument, donc un code qui
 //             attrape l'exception standard continue de fonctionner.
-class OperationRefusee : public std::invalid_argument
-{
-public:
+class OperationRefusee : public std::invalid_argument {
+  public:
     using std::invalid_argument::invalid_argument;
 };
 

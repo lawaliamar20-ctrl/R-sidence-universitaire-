@@ -1,27 +1,20 @@
 #pragma once
+#include "TypeChambre.hpp"
 #include <string>
 #include <vector>
-#include "TypeChambre.hpp"
 
-enum class EtatChambre
-{
-    Libre,
-    Occupee,
-    Maintenance
-};
+enum class EtatChambre { Libre, Occupee, Maintenance };
 
-class Chambre
-{
-private:
+class Chambre {
+  private:
     int numero;
     TypeChambre type;
     int capacite;
     std::vector<std::string> occupants;
     EtatChambre etat;
 
-public:
-    Chambre(int numero, TypeChambre type,
-            EtatChambre etat);
+  public:
+    Chambre(int numero, TypeChambre type, EtatChambre etat);
 
     int getNumero() const;
     TypeChambre getType() const;

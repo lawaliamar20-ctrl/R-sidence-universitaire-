@@ -12,12 +12,11 @@
  * Les additions ne provoquent pas de dépassement et
  * les soustractions ne produisent pas de résultat négatif.
  */
-class Montant
-{
-private:
+class Montant {
+  private:
     long long valeur_;
 
-public:
+  public:
     // Un montant ne peut jamais être négatif.
     explicit Montant(long long valeur);
 

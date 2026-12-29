@@ -1,16 +1,15 @@
 #pragma once
 
+#include "chambre.hpp"
 #include <string>
 #include <vector>
-#include "chambre.hpp"
 
-class Batiment
-{
-private:
+class Batiment {
+  private:
     std::string nom;
     std::vector<Chambre> chambres;
 
-public:
+  public:
     explicit Batiment(const std::string& nom);
 
     std::string getNom() const;

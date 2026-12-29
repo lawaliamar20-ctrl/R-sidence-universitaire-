@@ -3,9 +3,7 @@
 #include <ostream>
 #include <stdexcept>
 
-Mois::Mois(int annee, unsigned int mois)
-    : annee_(annee), mois_(mois)
-{
+Mois::Mois(int annee, unsigned int mois) : annee_(annee), mois_(mois) {
     if (annee_ < 1) {
         throw std::invalid_argument("L'annee doit etre positive.");
     }
@@ -15,18 +13,15 @@ Mois::Mois(int annee, unsigned int mois)
     }
 }
 
-int Mois::annee() const noexcept
-{
+int Mois::annee() const noexcept {
     return annee_;
 }
 
-unsigned int Mois::mois() const noexcept
-{
+unsigned int Mois::mois() const noexcept {
     return mois_;
 }
 
-Mois Mois::suivant() const
-{
+Mois Mois::suivant() const {
     if (mois_ == 12) {
         return Mois(annee_ + 1, 1);
     }
@@ -34,7 +29,6 @@ Mois Mois::suivant() const
     return Mois(annee_, mois_ + 1);
 }
 
-std::ostream& operator<<(std::ostream& os, const Mois& mois)
-{
+std::ostream& operator<<(std::ostream& os, const Mois& mois) {
     return os << mois.annee_ << '/' << mois.mois_;
 }

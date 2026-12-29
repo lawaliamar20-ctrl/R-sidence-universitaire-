@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Montant.hpp"
 #include "Mois.hpp"
+#include "Montant.hpp"
 
 #include <string>
 /**
@@ -13,18 +13,15 @@
  * Le matricule est non vide, le montant payé ne dépasse jamais
  * le montant dû et les montants sont non négatifs.
  */
-class Loyer
-{
-private:
+class Loyer {
+  private:
     std::string matricule_;
     Mois mois_;
     Montant montantDu_;
     Montant montantPaye_;
 
-public:
-    Loyer(const std::string& matricule,
-          const Mois& mois,
-          const Montant& montantDu);
+  public:
+    Loyer(const std::string& matricule, const Mois& mois, const Montant& montantDu);
 
     [[nodiscard]] const std::string& matricule() const noexcept;
     [[nodiscard]] const Mois& mois() const noexcept;

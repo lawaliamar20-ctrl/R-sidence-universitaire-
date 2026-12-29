@@ -1,17 +1,12 @@
 #include "batiment.hpp"
 
-Batiment::Batiment(const std::string& pNom)
-    : nom(pNom)
-{
-}
+Batiment::Batiment(const std::string& pNom) : nom(pNom) {}
 
-std::string Batiment::getNom() const
-{
+std::string Batiment::getNom() const {
     return nom;
 }
 
-bool Batiment::ajouterChambre(const Chambre& chambre)
-{
+bool Batiment::ajouterChambre(const Chambre& chambre) {
     if (rechercherChambre(chambre.getNumero()) != nullptr)
         return false;
 
@@ -19,12 +14,9 @@ bool Batiment::ajouterChambre(const Chambre& chambre)
     return true;
 }
 
-bool Batiment::supprimerChambre(int numero)
-{
-    for (auto it = chambres.begin(); it != chambres.end(); ++it)
-    {
-        if (it->getNumero() == numero)
-        {
+bool Batiment::supprimerChambre(int numero) {
+    for (auto it = chambres.begin(); it != chambres.end(); ++it) {
+        if (it->getNumero() == numero) {
             if (it->getNombreOccupants() != 0)
                 return false;
 
@@ -36,10 +28,8 @@ bool Batiment::supprimerChambre(int numero)
     return false;
 }
 
-Chambre* Batiment::rechercherChambre(int numero)
-{
-    for (auto& chambre : chambres)
-    {
+Chambre* Batiment::rechercherChambre(int numero) {
+    for (auto& chambre : chambres) {
         if (chambre.getNumero() == numero)
             return &chambre;
     }
@@ -47,10 +37,8 @@ Chambre* Batiment::rechercherChambre(int numero)
     return nullptr;
 }
 
-const Chambre* Batiment::rechercherChambre(int numero) const
-{
-    for (const auto& chambre : chambres)
-    {
+const Chambre* Batiment::rechercherChambre(int numero) const {
+    for (const auto& chambre : chambres) {
         if (chambre.getNumero() == numero)
             return &chambre;
     }
@@ -58,17 +46,14 @@ const Chambre* Batiment::rechercherChambre(int numero) const
     return nullptr;
 }
 
-int Batiment::getNombreChambres() const
-{
+int Batiment::getNombreChambres() const {
     return static_cast<int>(chambres.size());
 }
 
-int Batiment::getNombreChambresDisponibles() const
-{
+int Batiment::getNombreChambresDisponibles() const {
     int total = 0;
 
-    for (const auto& chambre : chambres)
-    {
+    for (const auto& chambre : chambres) {
         if (chambre.estDisponible())
             ++total;
     }
@@ -76,21 +61,17 @@ int Batiment::getNombreChambresDisponibles() const
     return total;
 }
 
-int Batiment::getNombrePlacesDisponibles() const
-{
+int Batiment::getNombrePlacesDisponibles() const {
     int total = 0;
 
-    for (const auto& chambre : chambres)
-    {
+    for (const auto& chambre : chambres) {
         if (chambre.estDisponible())
-            total += chambre.getCapacite()
-                   - chambre.getNombreOccupants();
+            total += chambre.getCapacite() - chambre.getNombreOccupants();
     }
 
     return total;
 }
 
-const std::vector<Chambre>& Batiment::getChambres() const
-{
+const std::vector<Chambre>& Batiment::getChambres() const {
     return chambres;
 }

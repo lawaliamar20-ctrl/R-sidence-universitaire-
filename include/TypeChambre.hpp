@@ -1,7 +1,3 @@
 #pragma once
 
-enum class TypeChambre
-{
-    Simple,
-    Double
-};
+enum class TypeChambre { Simple, Double };

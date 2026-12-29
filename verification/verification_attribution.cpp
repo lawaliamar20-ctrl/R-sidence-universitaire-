@@ -7,8 +7,7 @@
 namespace {
 
 // Vrai si construire l'Attribution lève std::invalid_argument.
-bool refuse(const std::string& matricule, int chambre, int rang)
-{
+bool refuse(const std::string& matricule, int chambre, int rang) {
     try {
         const Attribution a{matricule, chambre, rang, Mois{2027, 1}};
         [[maybe_unused]] const int lue{a.rang()};
@@ -20,8 +19,7 @@ bool refuse(const std::string& matricule, int chambre, int rang)
 
 } // namespace
 
-int main()
-{
+int main() {
     using verification::verifier;
 
     const Mois janvier{2027, 1};
@@ -33,7 +31,8 @@ int main()
     verifier(a.entree() == janvier, "le mois d'entree est conserve");
 
     verifier(a == Attribution{"M001", 12, 3, janvier}, "deux attributions identiques sont egales");
-    verifier(!(a == Attribution{"M001", 13, 3, janvier}), "une autre chambre rend les attributions differentes");
+    verifier(!(a == Attribution{"M001", 13, 3, janvier}),
+             "une autre chambre rend les attributions differentes");
 
     verifier(refuse("", 12, 3), "erreur : matricule vide refuse");
     verifier(refuse("M001", 0, 3), "erreur : numero de chambre 0 refuse");
@@ -42,8 +41,8 @@ int main()
 
     std::ostringstream sortie;
     sortie << a;
-    verifier(sortie.str().find("M001") != std::string::npos
-                 && sortie.str().find("12") != std::string::npos,
+    verifier(sortie.str().find("M001") != std::string::npos &&
+                 sortie.str().find("12") != std::string::npos,
              "l'affichage mentionne le matricule et la chambre");
 
     return verification::bilan();

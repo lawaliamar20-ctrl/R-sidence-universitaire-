@@ -9,17 +9,16 @@ namespace {
 
 const char* const entete{"type;matricule;numeroChambre;observations"};
 
-EtatDesLieux analyser(const std::string& ligne)
-{
+EtatDesLieux analyser(const std::string& ligne) {
     std::istringstream flux{ligne};
     std::string type;
     std::string matricule;
     std::string numero;
     std::string observations;
     std::string reste;
-    if (!std::getline(flux, type, ';') || !std::getline(flux, matricule, ';')
-        || !std::getline(flux, numero, ';') || !std::getline(flux, observations, ';')
-        || std::getline(flux, reste, ';')) {
+    if (!std::getline(flux, type, ';') || !std::getline(flux, matricule, ';') ||
+        !std::getline(flux, numero, ';') || !std::getline(flux, observations, ';') ||
+        std::getline(flux, reste, ';')) {
         throw std::invalid_argument("4 champs attendus");
     }
     if (type != "Entree" && type != "Sortie") {
@@ -37,8 +36,7 @@ EtatDesLieux analyser(const std::string& ligne)
 
 } // namespace
 
-void sauvegarderEtats(const std::string& chemin, const std::vector<EtatDesLieux>& etats)
-{
+void sauvegarderEtats(const std::string& chemin, const std::vector<EtatDesLieux>& etats) {
     for (const EtatDesLieux& etat : etats) {
         if ((etat.matricule() + etat.observations()).find_first_of(";\r\n") != std::string::npos) {
             throw std::invalid_argument("Etat des lieux : ';' et retour a la ligne interdits.");
@@ -47,8 +45,9 @@ void sauvegarderEtats(const std::string& chemin, const std::vector<EtatDesLieux>
     std::ofstream fichier{chemin};
     fichier << entete << '\n';
     for (const EtatDesLieux& etat : etats) {
-        fichier << (etat.type() == TypeEtat::Entree ? "Entree" : "Sortie") << ';' << etat.matricule()
-                << ';' << etat.numeroChambre() << ';' << etat.observations() << '\n';
+        fichier << (etat.type() == TypeEtat::Entree ? "Entree" : "Sortie") << ';'
+                << etat.matricule() << ';' << etat.numeroChambre() << ';' << etat.observations()
+                << '\n';
     }
     fichier.flush();
     if (!fichier) {
@@ -56,8 +55,7 @@ void sauvegarderEtats(const std::string& chemin, const std::vector<EtatDesLieux>
     }
 }
 
-std::vector<EtatDesLieux> chargerEtats(const std::string& chemin)
-{
+std::vector<EtatDesLieux> chargerEtats(const std::string& chemin) {
     std::ifstream fichier{chemin};
     std::string ligne;
     if (!std::getline(fichier, ligne) || ligne != entete) {
@@ -68,7 +66,8 @@ std::vector<EtatDesLieux> chargerEtats(const std::string& chemin)
         try {
             etats.push_back(analyser(ligne));
         } catch (const std::invalid_argument& erreur) {
-            throw std::runtime_error(chemin + ", ligne " + std::to_string(numero) + " : " + erreur.what());
+            throw std::runtime_error(chemin + ", ligne " + std::to_string(numero) + " : " +
+                                     erreur.what());
         }
     }
     return etats;

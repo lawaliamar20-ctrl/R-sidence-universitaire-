@@ -4,8 +4,7 @@
 namespace {
 
 // Seul endroit qui connait le constructeur de Chambre : si celui-ci change, on corrige ici.
-Chambre chambreDeTest(int numero, TypeChambre type, int occupants)
-{
+Chambre chambreDeTest(int numero, TypeChambre type, int occupants) {
     Chambre chambre{numero, type, EtatChambre::Libre};
     for (int i{0}; i < occupants; ++i) {
         chambre.ajouterOccupant("DEJA-" + std::to_string(numero) + "-" + std::to_string(i));
@@ -13,8 +12,7 @@ Chambre chambreDeTest(int numero, TypeChambre type, int occupants)
     return chambre;
 }
 
-Residence residenceDeTest()
-{
+Residence residenceDeTest() {
     Batiment a{"A"};
     a.ajouterChambre(chambreDeTest(101, TypeChambre::Double, 2));
     a.ajouterChambre(chambreDeTest(102, TypeChambre::Double, 0));
@@ -33,8 +31,7 @@ Residence residenceDeTest()
 
 } // namespace
 
-int main()
-{
+int main() {
     using verification::verifier;
 
     // --- Occupation par batiment ---
@@ -42,7 +39,8 @@ int main()
     const auto occupation{statistique::occupationParBatiment(residence)};
 
     verifier(occupation.size() == 2, "un element par batiment");
-    verifier(occupation.size() == 2 && occupation[0].batiment == "A" && occupation[1].batiment == "B",
+    verifier(occupation.size() == 2 && occupation[0].batiment == "A" &&
+                 occupation[1].batiment == "B",
              "ordre des batiments conserve");
     verifier(occupation.size() == 2 && occupation[0].places == 4 && occupation[0].occupees == 2,
              "batiment A : 4 places, 2 occupees");
@@ -64,8 +62,8 @@ int main()
     Residence sansChambre{"R", "Niamey"};
     sansChambre.ajouterBatiment(Batiment{"Vide"});
     const auto occupationVide{statistique::occupationParBatiment(sansChambre)};
-    verifier(occupationVide.size() == 1 && occupationVide[0].places == 0
-                 && occupationVide[0].taux() == 0.0,
+    verifier(occupationVide.size() == 1 && occupationVide[0].places == 0 &&
+                 occupationVide[0].taux() == 0.0,
              "limite : batiment sans chambre, taux 0 (pas de division par zero)");
 
     const statistique::OccupationBatiment plein{"P", 2, 2};
