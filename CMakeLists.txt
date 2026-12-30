@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(residences LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -16,9 +16,9 @@ add_executable(residences
     src/Echeancier.cpp
     src/EtatDesLieux.cpp
     src/CsvLogement.cpp
-    chambre.cpp
-    batiment.cpp
-    residence.cpp
+    src/chambre.cpp
+    src/batiment.cpp
+    src/residence.cpp
 )
 
 target_include_directories(residences PRIVATE include)
@@ -76,9 +76,9 @@ add_executable(menu
     src/DemandeLogement.cpp
     src/SituationSociale.cpp
     src/Attribution.cpp
-    chambre.cpp
-    batiment.cpp
-    residence.cpp
+    src/chambre.cpp
+    src/batiment.cpp
+    src/residence.cpp
 )
 target_include_directories(menu PRIVATE include ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(menu PRIVATE -Wall -Wextra ${OPTIONS_AVERTISSEMENTS_STRICTES})

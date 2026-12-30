@@ -53,28 +53,40 @@ bool sauvegarderChambres(const Residence& residence, const std::string& chemin) 
     return fichier.good();
 }
 
-bool chargerChambres(Residence& residence, const std::string& chemin) {
+bool chargerChambres(Residence& residence, const std::string& chemin, std::string* cause) {
+    int numeroLigne{1};
+    const auto echec = [&cause, &numeroLigne](const std::string& raison) {
+        if (cause != nullptr) {
+            *cause = "ligne " + std::to_string(numeroLigne) + " : " + raison;
+        }
+        return false;
+    };
     std::ifstream fichier(chemin);
 
     if (!fichier.is_open())
-        return false;
+        return echec("fichier impossible a ouvrir");
 
     std::string ligne;
 
     if (!std::getline(fichier, ligne))
-        return false;
+        return echec("fichier vide");
+
+    // Certains editeurs Windows ajoutent une marque UTF-8 invisible en tete de fichier
+    if (ligne.starts_with("\xEF\xBB\xBF"))
+        ligne.erase(0, 3);
 
     if (!ligne.empty() && ligne.back() == '\r')
         ligne.pop_back();
 
     if (ligne != "batiment;numero;type;etat;occupants")
-        return false;
+        return echec("en-tete attendu : batiment;numero;type;etat;occupants");
 
     // Copie temporaire pour eviter les modifications partielles
     Residence copie = residence;
 
     try {
         while (std::getline(fichier, ligne)) {
+            ++numeroLigne;
             if (!ligne.empty() && ligne.back() == '\r')
                 ligne.pop_back();
 
@@ -91,13 +103,13 @@ bool chargerChambres(Residence& residence, const std::string& chemin) {
 
             if (!std::getline(ss, nomBatiment, ';') || !std::getline(ss, numeroTexte, ';') ||
                 !std::getline(ss, typeTexte, ';') || !std::getline(ss, etatTexte, ';'))
-                return false;
+                return echec("il faut batiment;numero;type;etat;occupants");
 
             std::getline(ss, occupantsTexte);
 
             // Le batiment est cree a sa premiere chambre
             if (nomBatiment.empty())
-                return false;
+                return echec("nom de batiment vide");
 
             if (copie.rechercherBatiment(nomBatiment) == nullptr)
                 copie.ajouterBatiment(Batiment(nomBatiment));
@@ -111,7 +123,7 @@ bool chargerChambres(Residence& residence, const std::string& chemin) {
             else if (typeTexte == "Double")
                 type = TypeChambre::Double;
             else
-                return false;
+                return echec("type inconnu (Simple ou Double) : " + typeTexte);
 
             EtatChambre etat;
 
@@ -122,7 +134,7 @@ bool chargerChambres(Residence& residence, const std::string& chemin) {
             else if (etatTexte == "Maintenance")
                 etat = EtatChambre::Maintenance;
             else
-                return false;
+                return echec("etat inconnu (Libre, Occupee ou Maintenance) : " + etatTexte);
 
             Chambre chambre(numero, type,
                             etat == EtatChambre::Maintenance ? EtatChambre::Maintenance
@@ -134,22 +146,22 @@ bool chargerChambres(Residence& residence, const std::string& chemin) {
 
                 while (std::getline(liste, matricule, '|')) {
                     if (!chambre.ajouterOccupant(matricule))
-                        return false;
+                        return echec("occupant refuse (capacite, maintenance ou doublon)");
                 }
             }
 
             if (chambre.getEtat() != etat)
-                return false;
+                return echec("l'etat ne correspond pas aux occupants");
 
             if (!copie.ajouterChambre(nomBatiment, chambre))
-                return false;
+                return echec("numero de chambre en double");
         }
     } catch (const std::exception&) {
-        return false;
+        return echec("numero de chambre invalide");
     }
 
     if (fichier.bad())
-        return false;
+        return echec("erreur de lecture");
 
     residence = std::move(copie);
 

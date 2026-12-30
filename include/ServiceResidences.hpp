@@ -41,6 +41,15 @@ class ServiceResidences {
     // d'exception parce qu'il n'y a plus de place : c'est un résultat normal (liste vide).
     std::vector<Attribution> attribuer();
 
+    // Gestion du parc. Chaque opération lève OperationRefusee sans rien modifier si elle est
+    // impossible (nom vide, numéro déjà pris ou inconnu, chambre occupée).
+    // Le bâtiment est créé s'il n'existe pas encore.
+    void ajouterChambre(const std::string& batiment, int numero, TypeChambre type);
+    // Un bâtiment qui perd sa dernière chambre est supprimé (chambres.csv ne le garderait pas).
+    void supprimerChambre(int numero);
+    void supprimerBatiment(const std::string& batiment);
+    void changerMaintenance(int numero, bool enMaintenance);
+
     // Sortie d'un étudiant : libère sa place. Lève std::invalid_argument si le matricule n'est pas
     // logé. Garantie forte : on vérifie tout avant de modifier la chambre.
     void liberer(const std::string& matricule);
