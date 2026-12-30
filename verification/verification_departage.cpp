@@ -24,6 +24,7 @@ std::vector<std::string> ordre(std::vector<DemandeLogement> demandes,
                                  return passeAvant(a, b, politique);
                              });
     std::vector<std::string> matricules;
+    matricules.reserve(demandes.size());
     for (const DemandeLogement& d : demandes) {
         matricules.push_back(d.matricule());
     }

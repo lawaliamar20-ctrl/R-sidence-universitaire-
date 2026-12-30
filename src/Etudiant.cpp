@@ -3,8 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
-Etudiant::Etudiant(const std::string& matricule, const std::string& nom, const std::string& prenom)
-    : matricule_(matricule), nom_(nom), prenom_(prenom), moyenne_(std::nullopt) {
+Etudiant::Etudiant(std::string matricule, std::string nom, std::string prenom)
+    : matricule_(std::move(matricule)), nom_(std::move(nom)), prenom_(std::move(prenom)),
+      moyenne_(std::nullopt) {
     if (matricule_.empty()) {
         throw std::invalid_argument("Le matricule ne peut pas etre vide.");
     }

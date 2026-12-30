@@ -1,9 +1,10 @@
 #include "Loyer.hpp"
 
 #include <stdexcept>
+#include <utility>
 
-Loyer::Loyer(const std::string& matricule, const Mois& mois, const Montant& montantDu)
-    : matricule_(matricule), mois_(mois), montantDu_(montantDu), montantPaye_(0) {
+Loyer::Loyer(std::string matricule, const Mois& mois, const Montant& montantDu)
+    : matricule_(std::move(matricule)), mois_(mois), montantDu_(montantDu), montantPaye_(0) {
     if (matricule_.empty()) {
         throw std::invalid_argument("Le matricule ne peut pas etre vide.");
     }

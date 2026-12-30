@@ -21,7 +21,7 @@ class Loyer {
     Montant montantPaye_;
 
   public:
-    Loyer(const std::string& matricule, const Mois& mois, const Montant& montantDu);
+    Loyer(std::string matricule, const Mois& mois, const Montant& montantDu);
 
     [[nodiscard]] const std::string& matricule() const noexcept;
     [[nodiscard]] const Mois& mois() const noexcept;

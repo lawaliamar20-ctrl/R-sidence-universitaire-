@@ -10,9 +10,9 @@ class Batiment {
     std::vector<Chambre> chambres;
 
   public:
-    explicit Batiment(const std::string& nom);
+    explicit Batiment(std::string nom);
 
-    std::string getNom() const;
+    [[nodiscard]] std::string getNom() const;
 
     bool ajouterChambre(const Chambre& chambre);
 
@@ -20,13 +20,13 @@ class Batiment {
 
     Chambre* rechercherChambre(int numero);
 
-    const Chambre* rechercherChambre(int numero) const;
+    [[nodiscard]] const Chambre* rechercherChambre(int numero) const;
 
-    int getNombreChambres() const;
+    [[nodiscard]] int getNombreChambres() const;
 
-    int getNombreChambresDisponibles() const;
+    [[nodiscard]] int getNombreChambresDisponibles() const;
 
-    int getNombrePlacesDisponibles() const;
+    [[nodiscard]] int getNombrePlacesDisponibles() const;
 
-    const std::vector<Chambre>& getChambres() const;
+    [[nodiscard]] const std::vector<Chambre>& getChambres() const;
 };

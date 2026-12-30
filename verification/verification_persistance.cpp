@@ -31,14 +31,17 @@ int main() {
         if (demande.matricule() != "ETU001" || demande.distanceKm() != 25 ||
             demande.situationSociale() != SituationSociale::Modeste || demande.moyenne() != 15 ||
             demande.numeroDepot() != 1 || demande.typeChambre() != TypeChambre::Simple ||
-            demande.boursier() != true || demande.domicileHorsRegion() != true) {
+            !demande.boursier() || !demande.domicileHorsRegion()) {
             throw std::runtime_error("Les données de la demande ont changé.");
         }
 
         std::cout << "Persistance des demandes : OK\n";
         try {
-            DemandeLogement demandeInvalide("ETU002", 10, SituationSociale::Modeste, 12, 2,
-                                            static_cast<TypeChambre>(99), false, true);
+            DemandeLogement demandeInvalide(
+                "ETU002", 10, SituationSociale::Modeste, 12, 2,
+                // Exception justifiee : : valeur hors enum volontaire, pour tester le refus
+                // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+                static_cast<TypeChambre>(99), false, true);
 
             throw std::runtime_error("Un type de chambre invalide a été accepté.");
         } catch (const std::invalid_argument&) {

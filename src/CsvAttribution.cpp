@@ -106,6 +106,8 @@ void sauvegarderAttributions(const std::string& chemin,
     }
 }
 
+// Exception justifiee : lecture CSV : une verification par champ, gardee en un bloc
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 SauvegardeAttributions chargerAttributions(const std::string& chemin) {
     std::ifstream fichier{chemin};
     if (!fichier) {

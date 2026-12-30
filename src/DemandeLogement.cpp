@@ -1,15 +1,19 @@
 #include "DemandeLogement.hpp"
 
 #include <stdexcept>
+#include <utility>
 
-DemandeLogement::DemandeLogement(const std::string& matricule, int distanceKm,
+DemandeLogement::DemandeLogement(std::string matricule, int distanceKm,
+                                 // Exception justifiee : ordre fixe et documente, chaque valeur est
+                                 // validee NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
                                  SituationSociale situationSociale, int moyenne, int numeroDepot,
                                  TypeChambre typeChambre, bool boursier, bool domicileHorsRegion)
-    : matricule_(matricule), distanceKm_(distanceKm), situationSociale_(situationSociale),
-      moyenne_(moyenne), numeroDepot_(numeroDepot), typeChambre_(typeChambre), boursier_(boursier),
-      domicileHorsRegion_(domicileHorsRegion) {
-    if (matricule_.empty())
+    : matricule_(std::move(matricule)), distanceKm_(distanceKm),
+      situationSociale_(situationSociale), moyenne_(moyenne), numeroDepot_(numeroDepot),
+      typeChambre_(typeChambre), boursier_(boursier), domicileHorsRegion_(domicileHorsRegion) {
+    if (matricule_.empty()) {
         throw std::invalid_argument("Le matricule ne peut pas etre vide.");
+    }
 
     (void)versTexte(situationSociale_);
     switch (typeChambre_) {
@@ -21,14 +25,17 @@ DemandeLogement::DemandeLogement(const std::string& matricule, int distanceKm,
         throw std::invalid_argument("Le type de chambre est invalide.");
     }
 
-    if (distanceKm_ < 0)
+    if (distanceKm_ < 0) {
         throw std::invalid_argument("La distance ne peut pas etre negative.");
+    }
 
-    if (moyenne_ < 0 || moyenne_ > 20)
+    if (moyenne_ < 0 || moyenne_ > 20) {
         throw std::invalid_argument("La moyenne doit etre comprise entre 0 et 20.");
+    }
 
-    if (numeroDepot_ < 1)
+    if (numeroDepot_ < 1) {
         throw std::invalid_argument("Le numero de depot doit etre positif.");
+    }
 }
 
 const std::string& DemandeLogement::matricule() const noexcept {

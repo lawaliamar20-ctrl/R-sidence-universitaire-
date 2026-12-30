@@ -40,6 +40,8 @@ class ServiceResidences {
     // restent en attente. Renvoie les nouvelles attributions, dans l'ordre. Ne lève pas
     // d'exception parce qu'il n'y a plus de place : c'est un résultat normal (liste vide).
     std::vector<Attribution> attribuer();
+    // Meme operation, pour des entrees au mois indique.
+    std::vector<Attribution> attribuer(const Mois& moisEntree);
 
     // Gestion du parc. Chaque opération lève OperationRefusee sans rien modifier si elle est
     // impossible (nom vide, numéro déjà pris ou inconnu, chambre occupée).

@@ -3,6 +3,8 @@
 #include <ostream>
 #include <stdexcept>
 
+// Exception justifiee : ordre fixe et documente, chaque valeur est validee
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 Mois::Mois(int annee, unsigned int mois) : annee_(annee), mois_(mois) {
     if (annee_ < 1) {
         throw std::invalid_argument("L'annee doit etre positive.");
@@ -23,10 +25,10 @@ unsigned int Mois::mois() const noexcept {
 
 Mois Mois::suivant() const {
     if (mois_ == 12) {
-        return Mois(annee_ + 1, 1);
+        return {annee_ + 1, 1};
     }
 
-    return Mois(annee_, mois_ + 1);
+    return {annee_, mois_ + 1};
 }
 
 std::ostream& operator<<(std::ostream& os, const Mois& mois) {

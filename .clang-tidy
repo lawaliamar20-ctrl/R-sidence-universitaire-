@@ -1,3 +1,7 @@
+# Deux regles de style sont desactivees :
+# - modernize-use-trailing-return-type : le cours ecrit le type de retour devant le nom ;
+# - readability-magic-numbers : les valeurs des jeux d'essai sont lues sur place.
+# Les noms d'une lettre a, b, c, d, e, m, s (et os, km) sont admis dans les portees courtes.
 Checks: >
   -*,
   bugprone-*,
@@ -5,11 +9,17 @@ Checks: >
   modernize-*,
   performance-*,
   portability-*,
-  readability-*
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*'
+HeaderFilterRegex: '.*/(include|verification)/.*'
 FormatStyle: file
 CheckOptions:
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: '^([abcdems]|os|km)$'
+  - key: readability-identifier-length.IgnoredParameterNames
+    value: '^([abcdems]|os|km)$'
   - key: readability-identifier-length.MinimumVariableNameLength
     value: '2'
   - key: readability-function-cognitive-complexity.Threshold

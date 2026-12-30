@@ -10,7 +10,7 @@ cmake -S . -B build -G Ninja && cmake --build build
 
 Au premier lancement depuis la racine du projet, le menu copie `exemple/chambres.csv` dans `donnees/`.
 
-Le projet est en **C++23** (GCC 13 ou plus récent, CMake 3.28 ou plus récent).
+Le projet est en **C++23** (GCC 14 ou plus récent, vérifié avec GCC 15.2 ; CMake 3.28 ou plus récent).
 
 ### Modifier les données
 

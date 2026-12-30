@@ -2,10 +2,13 @@
 
 #include <ostream>
 #include <stdexcept>
+#include <utility>
 
-Attribution::Attribution(const std::string& matricule, int numeroChambre, int rang,
-                         const Mois& entree)
-    : matricule_{matricule}, numeroChambre_{numeroChambre}, rang_{rang}, entree_{entree} {
+// Exception justifiee : ordre fixe et documente, chaque valeur est validee
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+Attribution::Attribution(std::string matricule, int numeroChambre, int rang, const Mois& entree)
+    : matricule_{std::move(matricule)}, numeroChambre_{numeroChambre}, rang_{rang},
+      entree_{entree} {
     if (matricule_.empty()) {
         throw std::invalid_argument("Attribution : le matricule ne peut pas etre vide.");
     }

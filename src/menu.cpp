@@ -136,7 +136,7 @@ std::string chemin(const fs::path& dossier, const char* nom) {
 }
 
 // Ordre impose : chambres, service, restauration, puis demandes et loyers.
-Donnees charger(const fs::path& dossier, const Mois& moisEntree) {
+Donnees charger(const fs::path& dossier) {
     const std::string chambres{chemin(dossier, "chambres.csv")};
     Residence residence{"Residence universitaire", "Niamey"};
     std::string cause;
@@ -145,7 +145,7 @@ Donnees charger(const fs::path& dossier, const Mois& moisEntree) {
     }
 
     ServiceResidences service{std::move(residence), std::make_unique<PolitiqueReference>(),
-                              moisEntree};
+                              Mois{2000, 1}}; // remplace a chaque attribution
 
     const std::string attributions{chemin(dossier, "attributions.csv")};
     if (fs::exists(attributions)) {
@@ -250,7 +250,12 @@ void afficherClassement(const Donnees& donnees) {
 }
 
 void attribuer(Donnees& donnees) {
-    const auto nouvelles{donnees.service.attribuer()};
+    if (donnees.service.nombreEnAttente() == 0) {
+        std::cout << "Aucune demande en attente.\n";
+        return;
+    }
+    const Mois moisEntree{lireMois("Mois d'entree des nouvelles attributions")};
+    const auto nouvelles{donnees.service.attribuer(moisEntree)};
     for (const Attribution& a : nouvelles) {
         std::cout << a.matricule() << " -> chambre " << a.numeroChambre() << " (rang " << a.rang()
                   << ")\n";
@@ -431,8 +436,7 @@ void afficherMenu() {
 
 int executer(const fs::path& dossier) {
     std::cout << "Gestion des residences universitaires\n";
-    const Mois moisEntree{lireMois("Mois d'entree des nouvelles attributions")};
-    Donnees donnees{charger(dossier, moisEntree)};
+    Donnees donnees{charger(dossier)};
     bool modifie{false};
 
     while (true) {

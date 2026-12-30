@@ -1,6 +1,6 @@
 #pragma once
-#include "chambre.hpp"
 #include "SituationSociale.hpp"
+#include "chambre.hpp"
 
 #include <string>
 /**
@@ -26,7 +26,7 @@ class DemandeLogement {
     bool domicileHorsRegion_;
 
   public:
-    DemandeLogement(const std::string& matricule, int distanceKm, SituationSociale situationSociale,
+    DemandeLogement(std::string matricule, int distanceKm, SituationSociale situationSociale,
                     int moyenne, int numeroDepot, TypeChambre typeChambre, bool boursier,
                     bool domicileHorsRegion);
 
