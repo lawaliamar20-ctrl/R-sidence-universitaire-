@@ -10,9 +10,9 @@ add_test(NAME verification_score COMMAND verification_score)
 # Service d'attribution (Membre 3) : orchestre la résidence du Membre 1 et les règles ci-dessous.
 add_library(service STATIC
     ${PROJECT_SOURCE_DIR}/src/ServiceResidences.cpp
-    ${PROJECT_SOURCE_DIR}/chambre.cpp
-    ${PROJECT_SOURCE_DIR}/batiment.cpp
-    ${PROJECT_SOURCE_DIR}/residence.cpp
+    ${PROJECT_SOURCE_DIR}/src/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/src/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/src/residence.cpp
 )
 target_include_directories(service PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
 target_link_libraries(service PUBLIC attribution)
@@ -61,9 +61,9 @@ add_test(NAME verification_departage COMMAND verification_departage)
 # Tests de Residences, Batiments et Chambres
 add_executable(verification_residence
     verification_residence.cpp
-    ../chambre.cpp
-    ../batiment.cpp
-    ../residence.cpp
+    ../src/chambre.cpp
+    ../src/batiment.cpp
+    ../src/residence.cpp
 )
 
 target_include_directories(verification_residence PRIVATE
@@ -93,9 +93,9 @@ add_test(
 
 add_executable(verification_csv
     verification_csv.cpp
-    ../chambre.cpp
-    ../batiment.cpp
-    ../residence.cpp
+    ../src/chambre.cpp
+    ../src/batiment.cpp
+    ../src/residence.cpp
     ../src/csv.cpp
 )
 
@@ -136,9 +136,9 @@ add_library(statistique STATIC
     ${PROJECT_SOURCE_DIR}/src/Echeancier.cpp
     ${PROJECT_SOURCE_DIR}/src/Loyer.cpp
     ${PROJECT_SOURCE_DIR}/src/Montant.cpp
-    ${PROJECT_SOURCE_DIR}/chambre.cpp
-    ${PROJECT_SOURCE_DIR}/batiment.cpp
-    ${PROJECT_SOURCE_DIR}/residence.cpp
+    ${PROJECT_SOURCE_DIR}/src/chambre.cpp
+    ${PROJECT_SOURCE_DIR}/src/batiment.cpp
+    ${PROJECT_SOURCE_DIR}/src/residence.cpp
 )
 target_include_directories(statistique PUBLIC ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR})
 target_link_libraries(statistique PUBLIC attribution)

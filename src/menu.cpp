@@ -139,8 +139,9 @@ std::string chemin(const fs::path& dossier, const char* nom) {
 Donnees charger(const fs::path& dossier, const Mois& moisEntree) {
     const std::string chambres{chemin(dossier, "chambres.csv")};
     Residence residence{"Residence universitaire", "Niamey"};
-    if (!csv::chargerChambres(residence, chambres)) {
-        throw std::runtime_error("Fichier absent ou invalide : " + chambres);
+    std::string cause;
+    if (!csv::chargerChambres(residence, chambres, &cause)) {
+        throw std::runtime_error("Fichier absent ou invalide : " + chambres + " (" + cause + ")");
     }
 
     ServiceResidences service{std::move(residence), std::make_unique<PolitiqueReference>(),
@@ -356,13 +357,75 @@ void exporter(const Donnees& donnees) {
     std::cout << "Fichiers export_attributions.csv et export_impayes.csv ecrits.\n";
 }
 
+void afficherParc(const Residence& residence) {
+    std::cout << residence.getNom() << " (" << residence.getAdresse() << ")\n"
+              << residence.getNombreBatiments() << " batiment(s), " << residence.getNombreChambres()
+              << " chambre(s), " << residence.getNombreOccupants() << " occupant(s), "
+              << residence.getNombrePlacesDisponibles() << " place(s) disponible(s), occupation "
+              << residence.getTauxOccupation() << " %\n";
+    for (const Batiment& batiment : residence.getBatiments()) {
+        std::cout << "Batiment " << batiment.getNom() << " : "
+                  << batiment.getNombreChambresDisponibles() << " chambre(s) disponible(s), "
+                  << batiment.getNombrePlacesDisponibles() << " place(s)\n";
+        for (const Chambre& chambre : batiment.getChambres()) {
+            const char* const type{chambre.getType() == TypeChambre::Simple ? "simple" : "double"};
+            std::cout << "  " << chambre.getNumero() << ' ' << type << ' '
+                      << chambre.getNombreOccupants() << '/' << chambre.getCapacite()
+                      << (chambre.getEtat() == EtatChambre::Maintenance ? " en maintenance" : "")
+                      << '\n';
+        }
+    }
+}
+
+int lireNumeroChambre() {
+    return static_cast<int>(lireNombre("Numero de chambre", 1, 9999));
+}
+
+// Renvoie true si le parc a ete modifie.
+bool gererParc(Donnees& donnees) {
+    std::cout << " 1. Lister                  4. Supprimer un batiment\n"
+                 " 2. Ajouter une chambre     5. Mettre en maintenance\n"
+                 " 3. Supprimer une chambre   6. Fin de maintenance\n"
+                 " 0. Retour\n";
+    switch (lireNombre("Action", 0, 6)) {
+    case 1:
+        afficherParc(donnees.service.residence());
+        return false;
+    case 2: {
+        const std::string batiment{lireLigne("Batiment (nouveau ou existant)")};
+        const int numero{lireNumeroChambre()};
+        const auto type{lireNombre("Chambre (1 simple, 2 double)", 1, 2) == 1
+                            ? TypeChambre::Simple
+                            : TypeChambre::Double};
+        donnees.service.ajouterChambre(batiment, numero, type);
+        break;
+    }
+    case 3:
+        donnees.service.supprimerChambre(lireNumeroChambre());
+        break;
+    case 4:
+        donnees.service.supprimerBatiment(lireLigne("Batiment"));
+        break;
+    case 5:
+        donnees.service.changerMaintenance(lireNumeroChambre(), true);
+        break;
+    case 6:
+        donnees.service.changerMaintenance(lireNumeroChambre(), false);
+        break;
+    default:
+        return false;
+    }
+    std::cout << "Parc mis a jour (option 10 pour sauvegarder).\n";
+    return true;
+}
+
 void afficherMenu() {
     std::cout << "\n 1. Deposer une demande      6. Emettre un loyer\n"
                  " 2. Voir le classement       7. Enregistrer un paiement\n"
                  " 3. Attribuer les chambres   8. Voir les impayes d'un mois\n"
                  " 4. Enregistrer une sortie   9. Exporter pour tableur\n"
                  " 5. Voir l'occupation       10. Sauvegarder\n"
-                 "11. Voir les etats des lieux\n"
+                 "11. Voir les etats des lieux  12. Gerer batiments et chambres\n"
                  " 0. Quitter\n";
 }
 
@@ -374,7 +437,7 @@ int executer(const fs::path& dossier) {
 
     while (true) {
         afficherMenu();
-        const long long choix{lireNombre("Choix", 0, 11)};
+        const long long choix{lireNombre("Choix", 0, 12)};
         try {
             switch (choix) {
             case 0:
@@ -421,6 +484,9 @@ int executer(const fs::path& dossier) {
                 break;
             case 11:
                 afficherEtats(donnees);
+                break;
+            case 12:
+                modifie = gererParc(donnees) || modifie;
                 break;
             default:
                 break;

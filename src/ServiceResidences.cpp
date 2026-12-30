@@ -56,6 +56,68 @@ void ServiceResidences::deposerDemande(const DemandeLogement& demande) {
     enAttente_.push_back(demande);
 }
 
+void ServiceResidences::ajouterChambre(const std::string& batiment, int numero, TypeChambre type) {
+    if (batiment.empty() || batiment.find(';') != std::string::npos) {
+        throw OperationRefusee("Nom de batiment vide ou contenant ';'.");
+    }
+    if (numero <= 0 || chambreNumero(numero) != nullptr) {
+        throw OperationRefusee("Numero de chambre invalide ou deja utilise : " +
+                               std::to_string(numero));
+    }
+
+    const Chambre chambre{numero, type, EtatChambre::Libre};
+    if (residence_.rechercherBatiment(batiment) != nullptr) {
+        residence_.ajouterChambre(batiment, chambre);
+    } else {
+        Batiment nouveau{batiment};
+        nouveau.ajouterChambre(chambre);
+        residence_.ajouterBatiment(nouveau);
+    }
+}
+
+void ServiceResidences::supprimerChambre(int numero) {
+    const Chambre* chambre{chambreNumero(numero)};
+    if (chambre == nullptr) {
+        throw OperationRefusee("Chambre inconnue : " + std::to_string(numero));
+    }
+    if (chambre->getNombreOccupants() != 0) {
+        throw OperationRefusee("Chambre occupee : enregistrer les sorties d'abord.");
+    }
+
+    for (const Batiment& batiment : residence_.getBatiments()) {
+        if (batiment.rechercherChambre(numero) == nullptr) {
+            continue;
+        }
+        const std::string nom{batiment.getNom()};
+        Batiment* modifiable{residence_.rechercherBatiment(nom)};
+        modifiable->supprimerChambre(numero);
+        if (modifiable->getNombreChambres() == 0) {
+            residence_.supprimerBatiment(nom);
+        }
+        return; // la liste des batiments a pu changer
+    }
+}
+
+void ServiceResidences::supprimerBatiment(const std::string& batiment) {
+    if (residence_.rechercherBatiment(batiment) == nullptr) {
+        throw OperationRefusee("Batiment inconnu : " + batiment);
+    }
+    if (!residence_.supprimerBatiment(batiment)) {
+        throw OperationRefusee("Batiment occupe : enregistrer les sorties d'abord.");
+    }
+}
+
+void ServiceResidences::changerMaintenance(int numero, bool enMaintenance) {
+    Chambre* chambre{chambreNumero(numero)};
+    if (chambre == nullptr) {
+        throw OperationRefusee("Chambre inconnue : " + std::to_string(numero));
+    }
+    if (enMaintenance && chambre->getNombreOccupants() != 0) {
+        throw OperationRefusee("Chambre occupee : maintenance impossible.");
+    }
+    chambre->setEtat(enMaintenance ? EtatChambre::Maintenance : EtatChambre::Libre);
+}
+
 std::vector<DemandeLogement> ServiceResidences::trierEnAttente() const {
     std::vector<DemandeLogement> triees{enAttente_};
     std::ranges::sort(triees, [this](const DemandeLogement& a, const DemandeLogement& b) {

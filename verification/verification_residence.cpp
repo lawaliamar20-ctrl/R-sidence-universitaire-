@@ -1,6 +1,6 @@
-#include "../batiment.hpp"
-#include "../chambre.hpp"
-#include "../residence.hpp"
+#include "batiment.hpp"
+#include "chambre.hpp"
+#include "residence.hpp"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
