@@ -12,7 +12,7 @@
 class Attribution {
   public:
     // Lève std::invalid_argument si un invariant n'est pas respecté.
-    Attribution(const std::string& matricule, int numeroChambre, int rang, const Mois& entree);
+    Attribution(std::string matricule, int numeroChambre, int rang, const Mois& entree);
 
     [[nodiscard]] const std::string& matricule() const noexcept {
         return matricule_;

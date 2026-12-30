@@ -1,9 +1,10 @@
 #pragma once
 #include "TypeChambre.hpp"
+#include <cstdint>
 #include <string>
 #include <vector>
 
-enum class EtatChambre { Libre, Occupee, Maintenance };
+enum class EtatChambre : std::uint8_t { Libre, Occupee, Maintenance };
 
 class Chambre {
   private:
@@ -15,16 +16,17 @@ class Chambre {
 
   public:
     // CONSTRUCTEUR : Initialise une chambre avec son numéro, son type et son état
-    Chambre(int numero, TypeChambre type, EtatChambre etat); 
+    Chambre(int numero, TypeChambre type, EtatChambre etat);
 
     // ACCESSEURS
-    // Permettent de consulter les informations de la chambre sans permettre la modification directe.
-    int getNumero() const;
-    TypeChambre getType() const;
-    int getCapacite() const;
-    int getNombreOccupants() const;
-    const std::vector<std::string>& getOccupants() const;
-    EtatChambre getEtat() const;
+    // Permettent de consulter les informations de la chambre sans permettre la modification
+    // directe.
+    [[nodiscard]] int getNumero() const;
+    [[nodiscard]] TypeChambre getType() const;
+    [[nodiscard]] int getCapacite() const;
+    [[nodiscard]] int getNombreOccupants() const;
+    [[nodiscard]] const std::vector<std::string>& getOccupants() const;
+    [[nodiscard]] EtatChambre getEtat() const;
 
     // ==================================================
     // MODIFICATION DE L'ETAT DE LA CHAMBRE
@@ -34,8 +36,8 @@ class Chambre {
     // ==================================================
     // VERIFICATION DE LA DISPONIBILITE
     // ==================================================
-    bool estPleine() const;
-    bool estDisponible() const;
+    [[nodiscard]] bool estPleine() const;
+    [[nodiscard]] bool estDisponible() const;
 
     // ==================================================
     // GESTION DES OCCUPANTS

@@ -1,3 +1,5 @@
 #pragma once
 
-enum class TypeChambre { Simple, Double };
+#include <cstdint>
+
+enum class TypeChambre : std::uint8_t { Simple, Double };

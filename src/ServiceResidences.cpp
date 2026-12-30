@@ -175,6 +175,11 @@ std::optional<int> ServiceResidences::chambreDe(const std::string& matricule) co
     return std::nullopt;
 }
 
+std::vector<Attribution> ServiceResidences::attribuer(const Mois& moisEntree) {
+    moisEntree_ = moisEntree;
+    return attribuer();
+}
+
 std::vector<Attribution> ServiceResidences::attribuer() {
     std::vector<Attribution> nouvelles;
 

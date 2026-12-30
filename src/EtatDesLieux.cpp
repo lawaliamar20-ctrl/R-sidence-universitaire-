@@ -2,11 +2,12 @@
 
 #include <ostream>
 #include <stdexcept>
+#include <utility>
 
-EtatDesLieux::EtatDesLieux(TypeEtat type, const std::string& matricule, int numeroChambre,
-                           const std::string& observations)
-    : type_(type), matricule_(matricule), numeroChambre_(numeroChambre),
-      observations_(observations) {
+EtatDesLieux::EtatDesLieux(TypeEtat type, std::string matricule, int numeroChambre,
+                           std::string observations)
+    : type_(type), matricule_(std::move(matricule)), numeroChambre_(numeroChambre),
+      observations_(std::move(observations)) {
     if (type_ != TypeEtat::Entree && type_ != TypeEtat::Sortie) {
         throw std::invalid_argument("Type d'etat des lieux invalide.");
     }

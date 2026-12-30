@@ -64,6 +64,8 @@ int main() {
 
         // Test 4 : situation sociale inconnue
         try {
+            // Exception justifiee : valeur hors enum volontaire, pour tester le refus
+            // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
             DemandeLogement test{"ETU002", 10,   static_cast<SituationSociale>(99),
                                  12,       2,    TypeChambre::Simple,
                                  false,    false};
@@ -218,6 +220,8 @@ int main() {
         }
 
         try {
+            // Exception justifiee : valeur hors enum volontaire, pour tester le refus
+            // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
             EtatDesLieux invalide(static_cast<TypeEtat>(99), "ETU001", 12, "Observation");
         } catch (const std::invalid_argument&) {
             std::cout << "Refus du type invalide : OK\n";

@@ -1,6 +1,6 @@
 #include "CsvLogement.hpp"
-#include "chambre.hpp"
 #include "SituationSociale.hpp"
+#include "chambre.hpp"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -38,11 +38,13 @@ static std::string typeChambreVersTexte(TypeChambre type) {
 
 // Convertir le texte du CSV en TypeChambre
 static TypeChambre typeChambreDepuisTexte(const std::string& texte) {
-    if (texte == "Simple")
+    if (texte == "Simple") {
         return TypeChambre::Simple;
+    }
 
-    if (texte == "Double")
+    if (texte == "Double") {
         return TypeChambre::Double;
+    }
 
     throw std::invalid_argument("Type de chambre inconnu : " + texte);
 }

@@ -1,8 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include <iosfwd>
 #include <string>
-enum class TypeEtat { Entree, Sortie };
+enum class TypeEtat : std::uint8_t { Entree, Sortie };
 /**
  * Rôle :
  * Représenter un état des lieux d'entrée ou de sortie
@@ -21,8 +22,7 @@ class EtatDesLieux {
     std::string observations_;
 
   public:
-    EtatDesLieux(TypeEtat type, const std::string& matricule, int numeroChambre,
-                 const std::string& observations);
+    EtatDesLieux(TypeEtat type, std::string matricule, int numeroChambre, std::string observations);
 
     [[nodiscard]] TypeEtat type() const noexcept;
     [[nodiscard]] const std::string& matricule() const noexcept;

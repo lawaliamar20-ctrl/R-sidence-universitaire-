@@ -26,7 +26,7 @@ class Etudiant {
 
   public:
     // Constructeur
-    Etudiant(const std::string& matricule, const std::string& nom, const std::string& prenom);
+    Etudiant(std::string matricule, std::string nom, std::string prenom);
 
     // Compléter les informations
     void completerInformations(const std::string& filiere, const std::string& niveau,

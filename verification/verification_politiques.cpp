@@ -23,7 +23,7 @@ class PolitiqueImposee final : public PolitiqueAttribution {
     }
 
   private:
-    [[nodiscard]] int calculerScore(const DemandeLogement&) const override {
+    [[nodiscard]] int calculerScore(const DemandeLogement& /*demande*/) const override {
         return valeur_;
     }
     int valeur_;
